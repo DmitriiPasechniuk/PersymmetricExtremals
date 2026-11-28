@@ -1,0 +1,1 @@
+u_1 = 0.03778, u_B = 0.95046; Xi changes sign once on the grid: 1 sign change(s)

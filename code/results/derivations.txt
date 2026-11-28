@@ -1,0 +1,90 @@
+--- B.1  Equations in u
+OK   [1] B.1 zero-mode, step 1: m * [m(1-m)G'' + (1-2m)G' - G/4] = delta_m^2 G - m (delta_m + 1/2)^2 G
+OK   [1] B.1 zero-mode, step 2: delta_m(m^(1/4) G) = m^(1/4)(delta_m + 1/4) G
+OK   [1] B.1 zero-mode, step 3: m^(1/4) delta_m^2 G = (delta_m - 1/4)^2 psi and m^(1/4)(delta_m + 1/2)^2 G = (delta_m + 1/4)^2 psi  (psi = m^(1/4) G)
+OK   [1] B.1 zero-mode, step 4: (delta-1/4)^2 psi - m(delta+1/4)^2 psi = (1-m)(delta^2 + 1/16) psi - (1/2)(1+m) delta psi
+OK   [1] B.1 zero-mode, step 5: sqrt m = tanh(u/2) gives (sqrt m)' = (1-m)/2, sinh u = 2 sqrt m/(1-m), cosh u = (1+m)/(1-m)
+OK   [1] B.1 zero-mode, step 6: m' = 2 sqrt m (sqrt m)' = 2 m/sinh u, so delta_m = m/m' d/du = (1/2) sinh u d/du
+OK   [1] B.1 zero-mode, step 7: delta_m^2 = (1/4) sinh^2 u d^2/du^2 + (1/4) sinh u cosh u d/du (applied to psi)
+OK   [1] B.1 zero-mode, step 8: step 4 divided by 1-m, with (1+m)/(1-m) = cosh u: (delta^2 + 1/16) psi - (cosh u/2) delta psi = (1/4) sinh^2 u psi'' + psi/16
+OK   [cross-check] psi = sqrt2 m^(1/4) G, G hypergeometric, solves psi'' = -psi/(4 sinh^2 u) (6.1)
+OK   [2] B.1 Appell, step 1: w'' = 2gw + 2 y1' y2'
+OK   [2] B.1 Appell, step 2: w''' = 2g'w + 2gw' + 2g(y1 y2' + y1' y2)
+OK   [2] B.1 Appell (eq:appell): w''' - 4gw' - 2g'w = 0
+OK   [2] B.1 Appell, g = -1/(4 sinh^2 u): -4g = sinh^-2 u, -2g' = -cosh u sinh^-3 u, so the left side of (eq:appell) is V w
+OK   [2] B.1 Appell, g = nu^2 - 1/(4 sinh^2 u): left side of (eq:appell) = V w - 4 nu^2 w'
+OK   [3] B.1 Omega, step 1 (Leibniz): V(fh) = h Vf + f Vh + 3(f'h')' + cosh u sinh^-3 u fh
+OK   [3] B.1 Omega, step 2: f = a1, h = (a2-a1)/4, Vf = Vh = 0 give Omega = -V R = -(3/4)(a1'(a2'-a1'))' - cosh u sinh^-3 u R  (since 4 f'h' = X = a1'(a2'-a1'))
+OK   [4] B.1 first integral, step 1: w = a = psi^2 (y1 = y2 = psi, g = -1/(4 sinh^2 u)): a' = 2 psi psi', a'' = 2 g w + 2 psi'^2 = 2 psi'^2 - a/(2 sinh^2 u)
+OK   [4] B.1 first integral (eq:first-integral): 2 a a'' = a'^2 - a^2/sinh^2 u
+OK   [cross-check] V a1 = V(psi1 psi2) = V a2 = 0 and Omega = -(3/4) X' - cosh sinh^-3 R in the full model
+--- B.2  Nome coordinates
+OK   [nome] B.2: (20.7.5) gives sqrt(1-m) = Theta_4^2/Theta_3^2
+OK   [nome] B.2 (eq:B-nome), first line (argument q): a1 = 2 sqrt m F(m)^2 = 2 Th2^2 Th3^2, a1/sinh u = Th4^4, a1 cosh u/sinh u = Th3^4 + Th2^4
+OK   [nome] B.2: Th2^2 = 4 q^(1/2) s^2 gives a1 = 8 q^(1/2) t, t = s^2 Th3^2
+OK   [nome] B.3 uses of the first line: a1^2/sinh^2 u = (a1/sinh u)^2 = Th4^8, a1^3 cosh u/sinh^3 u = (a1/sinh u)^2 (a1 cosh u/sinh u) = (Th3^4 + Th2^4) Th4^8
+OK   [nome] B.2 (argument qc): sqrt(1-m) = Th2^2/Th3^2 gives sqrt m = Th4^2/Th3^2
+OK   [nome] B.2 (eq:B-nome), second line (argument qc): a2 = 2 sqrt m F(1-m)^2 = 2 Th3^2 Th4^2 = 2 Pi^2, a2/sinh u = Th2^4, a2 cosh u/sinh u = Th3^4 + Th4^4
+OK   [nome] B.4 uses of the second line: a2^2/sinh^2 u = Th2^8, a2^3 cosh u/sinh^3 u = (Th3^4 + Th4^4) Th2^8
+OK   [nome] B.2: Wronskian gives (psi2/psi1)' = -2/(pi a1), (psi1/psi2)' = 2/(pi a2)
+OK   [nome] B.2: l' = -2/a1, s-hat' = 2/(pi a2), l-check' = (pi s-hat)' = 2/a2
+OK   [nome] B.2 (eq:B-nome), third line, chain rule: q = e^{-l} gives d/dl g(q) = -delta_q g; with l' = -2/a1, d/du = (2/a1) delta_q (same for l-check, a2, delta_qc with l-check' = +2/a2)
+OK   [nome] B.2 (eq:B-nome), third line: a2 = a1 l^2/pi^2, a1 = a2 s-hat^2, 4R = a1^2(l^2 - pi^2)/pi^2 = a2^2 s-hat^2(1 - s-hat^2)
+--- B.3  The side u <= u_B
+OK   [6] B.3: a1' = (2/a1) delta_q a1 = 2 delta_q log a1 = 1 + 2 delta_q t/t = p/t
+OK   [6] B.3: (eq:first-integral) with sinh u = a1/Th4^4 from (eq:B-nome): 2 a1 a1'' = a1'^2 - a1^2/sinh^2 u = a1'^2 - Th4^8
+OK   [5] B.3 (eq:B-q1), first: d/du of pi^2(a2 - a1) = a1(l^2 - pi^2) (from (eq:B-nome)): pi^2(a2' - a1') = a1'(l^2 - pi^2) - 4 l
+OK   [5] B.3 (eq:B-q1), second: d/du of 4 pi^2 R = a1^2(l^2 - pi^2): 2 pi^2 R' = a1(a1'(l^2 - pi^2) - 2 l)
+OK   [5] B.3: (B-q1) times a1': pi^2 X = a1'^2(l^2 - pi^2) - 4 l a1'
+OK   [5] B.3 (eq:B-q2): a1 d/du of the last line: pi^2 a1 X' = 2 a1 a1' a1''(l^2 - pi^2) - 4 l (a1'^2 + a1 a1'') + 8 a1'
+OK   [5] B.3: Psi = Omega + 2R' = -(3/4)X' - cosh sinh^-3 R + 2R', 4 pi^2 R = a1^2(l^2 - pi^2) and a1^3 cosh/sinh^3 = (Th3^4 + Th2^4) Th4^8 (eq:B-nome) give -4 pi^2 a1 Psi = 3 pi^2 a1 X' + (l^2 - pi^2)(Th3^4 + Th2^4) Th4^8 - 8 pi^2 a1 R'
+OK   [5] B.3: 3 pi^2 a1 X' is three times (eq:B-q2): (l^2-pi^2) 6 a1 a1' a1'' - 12 l (a1'^2 + a1 a1'') + 24 a1'
+OK   [5] B.3: -8 pi^2 a1 R' = -(l^2-pi^2) 4 a1^2 a1' + 8 l a1^2  [by (eq:B-q1)]
+OK   [5] B.3: 2 a1 a1'' = a1'^2 - Th4^8 turns 6 a1 a1' a1'' into 3 a1'(a1'^2 - Th4^8) and 12(a1'^2 + a1 a1'') into 6(3 a1'^2 - Th4^8)
+OK   [5] B.3 (eq:psi-u): the sum, after the first integral, is the right side of (eq:psi-u)
+OK   [6] B.3, (eq:psi-u) -> (eq:phi-hat) term by term under multiplication by t^3 (a1' = p/t, a1^2 = 64 q t^2): 3 a1'(a1'^2 - Th4^8) -> 3p(p^2 - t^2 Th4^8)
+OK   [6] B.3, term map: 4 a1^2 a1' -> 256 q t^4 p
+OK   [6] B.3, term map: 6(3 a1'^2 - Th4^8) -> 6t(3p^2 - t^2 Th4^8)
+OK   [6] B.3, term map: 8 a1^2 -> 512 q t^5
+OK   [6] B.3, term map: 24 a1' -> 24 t^2 p
+OK   [6] B.3 (eq:phi-hat): t^3 x right side of (eq:psi-u) = (l^2 - pi^2) C-hat - l E-hat + 24 P-hat
+OK   [main] main 6.3: a1' >= 1 and l^2 - pi^2 >= 2l give 2 pi^2 R' >= a1(l^2 - pi^2 - 2l): 2 pi^2 R' - a1(l^2 - pi^2 - 2l) = a1 (a1' - 1)(l^2 - pi^2)
+OK   [main] main 6.3 (One zero): d Psi-hat/dl = 2l C - (l^2-pi^2) delta C - E + l delta E - 24 delta P
+OK   [main] main 6.3 (One zero): Psi-hat at q = 0 is Psi_0 = (l - 6)^2 - 12 - pi^2
+OK   [main] main 6.3 (One zero): (eq:hat-bounds) and l^2 - pi^2 >= 2l give Psi-hat - Psi_0 <= q(2l(-140) + 120 l + 24*25) = 40 q (15 - 4l)
+OK   [main] main 6.3 (One zero): 2l|C-1| + l^2|dC| + |E-12| + l|dE| + 24|dP| <= 1600q(l^2 + 3l + 25); d/dl[e^{-l}(l^2+3l+25)] = -e^{-l}(l^2+l+22)
+OK   [cross-check] (eq:psi-u) holds in the full model with Th4^8 = a1^2/sinh^2, (Th3^4+Th2^4)Th4^8 = a1^3 cosh/sinh^3
+--- B.4  The side u >= u_B
+OK   [7] B.4: a2' = -(2/a2) delta_qc a2 = -2 delta_qc log a2 = -4 delta_qc Pi/Pi = r/Pi
+OK   [7] B.4: (eq:first-integral) with a2^2/sinh^2 u = Th2^8, a2' = r/Pi: 2 a2 a2'' = r^2/Pi^2 - Th2^8, i.e. a2'' = r_1/Pi^4
+OK   [7] B.4: d/du of a1 = a2 s-hat^2: a1' = a2' s-hat^2 + 4 s-hat/pi
+OK   [7] B.4: X = a1'(a2' - a1') = a2'^2 s^2(1-s^2) + (4/pi) a2'(s - 2s^3) - 16 s^2/pi^2 (inline)
+OK   [7] B.4: a2 X' = -64 s/pi^3 + (8/pi^2) a2'(1 - 6s^2) + (2/pi) a2'^2(2s - 4s^3) + 2 a2 a2' a2'' s^2(1 - s^2) + (4/pi) a2 a2''(s - 2s^3) (inline)
+OK   [7] B.4: -(1/2) Pi^3 x term 1 of a2 X' = term 1 of the bracket of (eq:B-omega) (a2 = 2 Pi^2, a2' = r/Pi, a2'' = r1/Pi^4)
+OK   [7] B.4: -(1/2) Pi^3 x term 2 of a2 X' = term 2 of the bracket of (eq:B-omega) (a2 = 2 Pi^2, a2' = r/Pi, a2'' = r1/Pi^4)
+OK   [7] B.4: -(1/2) Pi^3 x term 3 of a2 X' = term 3 of the bracket of (eq:B-omega) (a2 = 2 Pi^2, a2' = r/Pi, a2'' = r1/Pi^4)
+OK   [7] B.4: -(1/2) Pi^3 x term 4 of a2 X' = term 4 of the bracket of (eq:B-omega) (a2 = 2 Pi^2, a2' = r/Pi, a2'' = r1/Pi^4)
+OK   [7] B.4: -(1/2) Pi^3 x term 5 of a2 X' = term 5 of the bracket of (eq:B-omega) (a2 = 2 Pi^2, a2' = r/Pi, a2'' = r1/Pi^4)
+OK   [7] B.4: by (eq:B-nome), Pi^3 a2 R cosh/sinh^3 = (1/4) Pi^3 (Th3^4 + Th4^4) Th2^8 s^2(1 - s^2)  [4R = a2^2 s^2(1-s^2), a2^3 cosh/sinh^3 = (Th3^4+Th4^4)Th2^8]
+OK   [7] B.4: Omega = -(3/4)X' - cosh sinh^-3 R gives Pi^3 a2 Omega = (3/2)(-(1/2) Pi^3 a2 X') - Pi^3 a2 R cosh/sinh^3
+OK   [7] B.4 (eq:B-omega): assembled display
+OK   [I3] B.5 (proof of (6.8)): d/du of 4R = a2^2 s^2(1-s^2): -R' = (a2/2)[a2' s^2(s^2-1) + 2s(2s^2-1)/pi]
+OK   [bounds] B.5 (Omega > 0): (eq:B-omega)/s-hat = 48 Pi^3/pi^3 + (6/pi^2) Pi^2 r (6s^2-1)/s + (3/pi) Pi r^2 (2s^2-1) - 3 r r1 s(1-s^2) - (6/pi) Pi r1 (1-2s^2) - (1/4) Pi^3 (Th3^4+Th4^4) Th2^8 s(1-s^2)
+OK   [bounds] B.5 (I_3): -R' <= (a2/2)[(r/Pi) s^4 + 4 s^3/pi] since s^2(s^2-1) <= s^4, 2s(2s^2-1) <= 4s^3; sinh u = a2/Th2^4, Th2^4 = 16 qc s^4, du = (a2/2) dl-check, a2 = 2Pi^2, s = l/pi give the integrand 16^7/(1225*32 pi^4) e^{-7l} s^28 Pi^-10 ((r/Pi) l + 4) l^3
+OK   [cross-check] Pi^3 a2 Omega = display in the full model (Pi = sqrt(a2/2), r = Pi a2', r1 = Pi^4 a2'', Th2^8 = a2^2/sinh^2, (Th3^4+Th4^4)Th2^8 = a2^3 cosh/sinh^3)
+OK   [cross-check] -R' = (a2/2)[a2' s^2(s^2-1) + 2s(2s^2-1)/pi] (proof of (6.8)) in the full model
+
+All 71 checks passed.
+Checks per identity (links; cross-checks separate):
+  1            8
+  2            5
+  3            2
+  4            2
+  5            9
+  6            8
+  7            13
+  nome         11
+  main         5
+  bounds       2
+  I3           1
+  cross-check  5

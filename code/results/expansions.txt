@@ -1,0 +1,85 @@
+OK   pi in (3.14, 3.15)
+OK   sqrt 2 in (1.41421, 1.41422)
+--- Part 1  q-expansions to order q^2
+OK   hand: t                    = [1, 4, 6]  (from the printed lines above it)
+OK   hand: delta t              = [0, 4, 12]  (from the printed lines above it)
+OK   hand: p                    = [1, 12, 30]  (from the printed lines above it)
+OK   hand: Th3^4+Th2^4          = [1, 24, 24]  (from the printed lines above it)
+OK   hand: Th4^8                = [1, -16, 112]  (from the printed lines above it)
+OK   hand: Th3^8                = [1, 16, 112]  (from the printed lines above it)
+OK   hand: t^2                  = [1, 8, 28]  (from the printed lines above it)
+OK   hand: t^3                  = [1, 12, 66]  (from the printed lines above it)
+OK   hand: p^2                  = [1, 24, 204]  (from the printed lines above it)
+OK   hand: q t^4 p              = [0, 1, 28]  (from the printed lines above it)
+OK   hand: q t^5                = [0, 1, 20]  (from the printed lines above it)
+OK   hand: (Th3^4+Th2^4)Th4^8   = [1, 8, -248]  (from the printed lines above it)
+OK   hand: t^2 Th4^8            = [1, -8, 12]  (from the printed lines above it)
+OK   hand: p^2 - t^2 Th4^8      = [0, 32, 192]  (from the printed lines above it)
+OK   hand: 3p^2 - t^2 Th4^8     = [2, 80, 600]  (from the printed lines above it)
+OK   hand: (Th3^4+Th2^4)Th3^8   = [1, 40, 520]  (from the printed lines above it)
+OK   hand: t^2 Th3^8            = [1, 24, 268]  (from the printed lines above it)
+OK   hand: p^2 + t^2 Th3^8      = [2, 48, 472]  (from the printed lines above it)
+OK   hand: 3p^2 + t^2 Th3^8     = [4, 96, 880]  (from the printed lines above it)
+OK   hand: C1                   = [1, 20, -86]  (from the printed lines above it)
+OK   hand: C2                   = [0, 96, 1728]  (from the printed lines above it)
+OK   hand: C3                   = [0, -256, -7168]  (from the printed lines above it)
+OK   hand: C                    = [1, -140, -5526]  (from the printed lines above it)
+OK   hand: E1                   = [12, 528, 5592]  (from the printed lines above it)
+OK   hand: E2                   = [0, -512, -10240]  (from the printed lines above it)
+OK   hand: E                    = [12, 16, -4648]  (from the printed lines above it)
+OK   hand: P                    = [1, 20, 154]  (from the printed lines above it)
+OK   hand: Cb1                  = [1, 52, 1066]  (from the printed lines above it)
+OK   hand: Cb2                  = [6, 216, 3324]  (from the printed lines above it)
+OK   hand: Cb3                  = [0, 256, 7168]  (from the printed lines above it)
+OK   hand: Cb                   = [7, 524, 11558]  (from the printed lines above it)
+OK   hand: Eb1                  = [24, 672, 7728]  (from the printed lines above it)
+OK   hand: Eb2                  = [0, 512, 10240]  (from the printed lines above it)
+OK   hand: Eb                   = [24, 1184, 17968]  (from the printed lines above it)
+OK   the printed truncations agree with the exact integer series (38 items)
+OK   sanity: s, Th3, t, p, Th2^4/q, P-hat have nonnegative coefficients and |C-hat_k| <= C-bar_k, |E-hat_k| <= E-bar_k for k <= 40
+--- Part 2  Appendix B.5: values at q_0 = 1/72
+OK   coefficientwise s <= 1/(1-q^2) and Th3 <= (1+q)/(1-q): the exponents n(n+1) are distinct even numbers, the exponents n^2 distinct positive integers
+OK   hence t = s^2 Th3^2 <= (1-q^2)^-2 (1+q)^2 (1-q)^-2 = (1-q)^-4, delta_q (1-q)^-4 = 4q(1-q)^-5, p = t + 2 delta_q t <= (1-q)^-4 + 8q(1-q)^-5 = (1+7q)(1-q)^-5 [identities at 7 rational points]
+OK   C-bar(q0) <= t^3(Th3^4 + Th2^4)Th3^8 + 3p(p^2 + t^2 Th3^8) + 256 q0 t^4 p < 17.1  [17.030679]
+OK   E-bar(q0) <= 6t(3p^2 + t^2 Th3^8) + 512 q0 t^5 < 44.7  [44.626082]
+OK   P-bar(q0) <= t^2 p < 1.32  [1.316008]
+OK   T_C < 3/5, T_E < 4/5, T_P < 1/50 (from the printed bounds)  [0.59267 0.789506 0.0125154]
+OK   (eq:hat-bounds) C: T_C/q0^2 = (3/5) 5184 < 5526  [3110.4]
+OK   (eq:hat-bounds) E: 4648 q0 + T_E/q0 < 136, so E >= 12 + 16q - 136q = 12 - 120q  [122.1556]
+OK   (eq:hat-bounds) P: 154 q0 + T_P/q0 < 5, so P <= 1 + 25q  [3.578889]
+OK   (eq:hat-deriv): k (q/q0)^{k-1} <= k 2^{1-k} <= 1 for 0 < q <= q0/2
+OK   (eq:hat-deriv): (C-bar(q0) - 7)/q0, (E-bar(q0) - 24)/q0, (P-bar(q0) - 1)/q0 < 1600  [727.2 1490.4 23.04]
+OK   sanity: degree-40 truncations obey (eq:hat-bounds) at q0 and (eq:hat-deriv) at q0/2
+OK   sanity: exact majorant values at q0 (degree 40) lie below the printed bounds
+--- Part 3  split point and the chain on [l_B, oo) (main text)
+OK   l_B = 1 + sqrt(1 + pi^2) > 4.29; e^{-4.29} < 1/72 = q0
+OK   pi^2/l_B = l_B - 2 > 2.29; e^{-2.29} < 0.102; y < 0.102^2 = 0.010404 < 1/96
+OK   s_B = pi/l_B > 1/sqrt 2: pi/l_B > 1/sqrt 2 iff pi^2 > 2 l_B iff pi^2 - 2 > 2 sqrt(1 + pi^2) iff pi^4 > 8 pi^2 iff pi^2 > 8
+OK   Psi_0(l_B) = 24 - 10 l_B < 0; Psi-hat - Psi_0 <= q(-280l + 120l + 600) = 40q(15 - 4l) < 0 for l >= l_B > 15/4
+OK   l_* = 6 + sqrt(12 + pi^2) > 21/2 (pi^2 > 33/4); q <= e^{-21/2} < q0/2
+OK   at l = 21/2: 2l - 12 - 1600 e^{-l}(l^2 + 3l + 25) = 9 - 266800 e^{-21/2} > 1  [1.64966]
+--- Part 4  the q-check side
+OK   Th4(y) = 1 - 2y + 2y^4 - ... and -delta Th4(y) = 2y - 8y^4 + ... alternate with decreasing terms: 2y < 1 and (n+1)^2 y^{2n+1}/n^2 <= 4y^3 < 1
+OK   (1 - 2y)^2 = (47/48)^2 > 19/20
+OK   0 < r = 16 Th4(y)(-delta_y Th4(y)) <= 32y (2y - 8y^4 > 0)
+OK   (1 - y)^-8 = (96/95)^8 < 9/8, so -r_1 <= 64 y (1 - y)^-8 < 72 y  [1.087379]
+OK   -r_1 >= 64y((1 - 2y)^4 - 4y) > 0
+OK   2(1 - 2qc + 2qc^4)^4 + 16 qc (1 - qc^2)^-4 < 13/5 at qc = 0.102  [2.505534]
+OK   (Th3^4 + Th4^4) Th2^8 <= (13/5) 256 (9/8) y = (3744/5) y < 750 y
+--- Part 5  Omega > 0 on [u_B, oo)
+OK   s_o = (1 + sqrt(1 + 2 pi^2))/(2 pi) > 7/8 iff pi < 56/17; 7/8 > 1/(2 pi)
+OK   h(7/8) = (7/(4 pi)) e^{-7 pi/4} < 1/400  [0.00229005]
+OK   48 (19/20)^3/pi^3 > 13/10  [1.31668]
+OK   3 * 32 * 72 = 6912, 6912 e^{-4 pi} < 1/40  [0.024268]
+OK   (6/pi) * 72 * (1/400) = 27/(25 pi) < 7/20  [0.343949]
+OK   (750/4)(1/96)(1/(2 sqrt 2)) = 125/(128 sqrt 2) < 7/10  [0.690536]
+OK   13/10 - 1/40 - 7/20 - 7/10 = 9/40 > 0
+--- Part 6  I_3
+OK   int_0^oo cosh^-8(tau/2) d tau = 2 * (6*4*2)/(7*5*3) = 32/35; (1/16)(32/35) = 2/35; (2/35)^2 = 4/1225
+OK   (1 - y)^-28 (1 - 2y)^-20 = (96/95)^28 (48/47)^20 < 5/2  [2.04268]
+OK   (640/19) * 2.29 * e^{-4.58} < 1  [0.791424]
+OK   16^7 * (5/2) * 5 < 900 * 1225 * 32 * pi^4
+OK   t^3 <= 8 e^{3(t-2)/2} for t >= 2 (log(t/2) <= t/2 - 1); int_2^oo e^{-7t + 3(t-2)/2} dt = e^{-14}/(11/2)  [spot check]
+OK   I_3 <= 900 * (16/11) e^{-14} = (14400/11) e^{-14} < 1/500  [0.00108916]
+
+All 77 checks passed.

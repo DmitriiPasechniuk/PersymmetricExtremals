@@ -1,0 +1,19 @@
+OK   a_1, a_3, a_5, a_7, a_9 = 1, -12, 54, -88, -99; a_n = 0 for even n <= 41
+OK   sanity: |a_n| <= 2 n^3 for odd n <= 41 (Deligne: |a_n| <= d(n) n^{5/2} <= 2 n^3)
+OK   for n >= 11 the bracket is at most 11/(20 pi n): 1 + 2/(pi n) + 3/(pi n)^2 + 3/(pi n)^3 <= 11/10 at n = 11 (and decreases in n)
+OK   64 * 2n^3 * 11/(20 pi n) = (352/(5 pi)) n^2 <= 23 n^2
+OK   ratio of consecutive odd terms ((n+2)/n)^2 e^{-2 pi} <= (13/11)^2 e^{-2 pi} < 1 for n >= 11; omitted terms <= 23 * 11^2 e^{-11 pi}/(1 - (13/11)^2 e^{-2 pi}) < 1e-11  [2.738e-12]
+c_sin       in [1.14269217980362692581, 1.14269217983042621779]
+L(g,2)      in [0.55065741666271750799, 0.55065741667959921802]
+L(g_chi,3)  in [1.72994129483189032053, 1.72994129488547643415]
+OK   c_sin = 1.142692179... (ten significant digits, truncated; abstract and (1.2))
+OK   L(g,2) = pi^2 (c_sin - 1/4)/16 = 0.5506574166... (ten significant digits, truncated)
+OK   L(g_chi,3) = pi L(g,2) = 1.729941294... (ten significant digits, truncated)
+OK   Lemma 4.2: F(1/2) >= sum_{k<=4} binom(2k,k)^2 2^{-5k} = 308553/262144
+OK   Lemma 4.2: pi^2 > 49/5, so S_*^2 >= pi^2 F(1/2)^4/16 > (49/80) F(1/2)^4 > 7/6
+OK   Lemma 5.3: c_1 = 1 + sqrt3/2 < 15/8, c_2 = (7 + 4 sqrt2)/6 < 19/9
+OK   Theorem 5.4: (21/500)(15/8) 6w^2 + (1/250)(19/9) 30 w^2 (1 - 4w^2) <= w^2 (8/11 - w^2): 871/1200 <= 8/11 and 76/75 >= 1; (8/11 - z) sqrt z is maximal at z = 8/33, where it is < 6/25; 19/500 + 1/250 = 21/500; 7/24 - 6/25 > 1/20
+OK   c_sin: n <= 9 enclosure vs quadrature of (1.2)     |diff| = 1.24e-12 < 1.0e-10
+OK   L(g,2): n <= 9 enclosure vs Mellin integral        |diff| = 6.59e-13 < 1.0e-10
+OK   moment identity: left - right                      |diff| = 9.18e-40 < 1.0e-25
+All 15 checks passed.

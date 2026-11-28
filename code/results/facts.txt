@@ -1,0 +1,108 @@
+--- Part 0  enclosures
+OK   pi in (3.14, 3.15) [proof]; pi in (3.1415, 3.1416) [location of u_1, Figure 2 only]
+OK   log 2 in (0.6931471, 0.6931472)
+OK   sqrt 2 in (1.41421, 1.41422)
+--- Part 1  q-series, Table 2 (Appendix B.5)
+OK   t = 1 + 4q + 6q^2, p = 1 + 12q + 30q^2, Th3^4 + Th2^4 = 1 + 24q + 24q^2, Th4^8 = 1 - 16q + 112q^2
+OK   C = 1 - 140q - 5526q^2, E = 12 + 16q - 4648q^2, P = 1 + 20q + 154q^2
+OK   C-bar = 7 + 524q + 11558q^2, E-bar = 24 + 1184q + 17968q^2, P-bar = P
+OK   sanity: s, Th3, t, p, Th2^4/q, P have nonnegative coefficients; |C_k| <= C-bar_k, |E_k| <= E-bar_k (k <= 40)
+     [information] C, E, P beyond q^2: [-75720, -593845, -3247308] [-65312, -464092, -2252656] [696, 2299, 6292]
+--- Part 2  Appendix B.5: values at q_0 = 1/72, (6.10), (6.11)
+OK   coefficientwise s <= 1/(1-q^2), Th3 <= (1+q)/(1-q) (n(n+1) distinct even, n^2 distinct positive), hence t <= (1-q)^-4, delta t <= 4q(1-q)^-5, p <= (1+7q)(1-q)^-5, Th2^4 <= 16q(1-q^2)^-4  [sanity to q^40]
+     [value] t(q0) <= (72/71)^4                                         1.0575395
+     [value] p(q0) <= (79/72)(72/71)^5                                  1.1766989
+     [value] Th3(q0)^4 <= (73/71)^4                                     1.1175271
+     [value] Th2(q0)^4 <= (2/9)(5184/5183)^4                            0.22239377
+     [value] C-bar_1(q0) <=                                             1.9791787
+     [value] C-bar_2(q0) <=                                             9.8183987
+     [value] C-bar_3(q0) <=                                             5.2331016
+     [value] E-bar_1(q0) <=                                             35.219747
+     [value] E-bar_2(q0) <=                                             9.4063345
+OK   C-bar(q0) < 17.1, E-bar(q0) < 44.7, P-bar(q0) < 1.32  [17.030679 44.626082 1.316008]
+OK   sanity: the exact majorant values at q0 (degree 40) lie below these bounds
+OK   T_C < 3/5, T_E < 4/5, T_P < 1/50  [0.59267 0.789506 0.0125154]
+OK   (6.10) T_C/q0^2 < 5526, so C <= 1 - 140q - (5526 - T_C/q0^2) q^2 <= 1 - 140 q  [3110.4]
+OK   (6.10) 4648 q0 + T_E/q0 < 136, so E >= 12 + 16q - 136q = 12 - 120 q  [122.156]
+OK   (6.10) 154 q0 + T_P/q0 < 5, so P <= 1 + 20q + 5q = 1 + 25 q  [3.57889]
+OK   (6.11) k 2^{1-k} <= 1 for k >= 1
+OK   (6.11) (C-bar(q0) - 7)/q0, (E-bar(q0) - 24)/q0, (P-bar(q0) - 1)/q0 < 1600  [727.2 1490.4 23.04]
+OK   sanity: degree-40 truncations obey (6.10) at q0 and (6.11) at q0/2
+--- Part 3  Section 6.3: split point and the chain on [l_B, oo)
+     [value] l_B in                                                     4.29539
+     [value]       ..                                                   4.304921
+OK   l_B = 1 + sqrt(1 + pi^2) > 4.29
+     [value] e^{-4.29} <=                                               0.01371
+OK   u <= u_B: q <= e^{-l_B} < e^{-4.29} < 1/72 = q0
+OK   u >= u_B: l' >= pi^2/l_B = l_B - 2 > 2.29
+     [value] q' <= e^{-2.29} <=                                         0.1013
+OK   q' <= e^{2 - l_B} < e^{-2.29} < 0.102, y = q'^2 < 0.102^2 < 1/96
+OK   s-hat >= s_B = pi/l_B > 1/sqrt 2 (equivalently pi^2 > 2 l_B, i.e. pi^2 > 8)
+OK   Psi_0 = Psi-hat at q = 0: (l^2 - pi^2) - 12 l + 24 = (l - 6)^2 - 12 - pi^2
+OK   (One zero) l^2 - pi^2 >= 2l on [l_B, oo); Psi-hat - Psi_0 <= q(-280 l + 120 l + 600) = 40 q (15 - 4l) < 0 as l_B > 15/4
+OK   Psi_0(l_B) = 24 - 10 l_B < 0 (convex, Psi_0(l_*) = 0)
+OK   l_* = 6 + sqrt(12 + pi^2) > 21/2 (pi^2 > 33/4)
+     [value] e^{-21/2} <=                                               2.755e-05
+OK   l >= l_*: q < e^{-21/2} < q0/2
+OK   (One zero) dPsi-hat/dl >= 2l - 12 - 1600 q (l^2 + 3l + 25): 2l + l^2 + 1 + l + 24 = l^2 + 3l + 25
+OK   (One zero) d/dl e^{-l}(l^2 + 3l + 25) = -e^{-l}(l^2 + l + 22): the middle expression increases
+OK   (One zero) at l = 21/2: (21/2)^2 + 3(21/2) + 25 = 667/4, 1600 * 667/4 = 266800, 2(21/2) - 12 = 9, and 9 - 266800 e^{-21/2} > 1  [1.64966]
+OK   Figure 2: Psi-hat(10.7105) < 0 < Psi-hat(10.7115), so l_1 = 10.711 (3 decimals; pi in (3.1415, 3.1416))
+OK   Figure 2: u_1 = u(l_1) in (0.037764, 0.037797) inside [0.03775, 0.03785): u_1 = 0.0378
+--- Part 4  (6.12)
+OK   sanity (q'^120): Th3 Th4 = Th4(q'^2)^2 [DLMF (20.7.11)], Th3^4 = Th2^4 + Th4^4 [(20.7.5)], r = -16 Th4(y) delta_y Th4(y)
+OK   sanity: Th3^4 + Th4^4 is even with nonnegative coefficients
+OK   Th4(y) = 1 - 2y + 2y^4 - ..., -delta Th4(y) = 2y - 8y^4 + ...: terms decrease (2y < 1, (n+1)^2/n^2 y^{2n+1} <= 4y^3 < 1)
+     [value] (1 - 2y)^2 at y = 1/96 >=                                  0.95876736
+     [value] (1 - y)^-8 at y = 1/96 <=                                  1.0873792
+OK   y < 1/96: (1 - 2y)^2 > 19/20, so 19/20 <= Pi <= 1
+OK   0 < r = 16 Th4(y)(-delta Th4(y)) <= 32 y  (2y - 8y^4 > 0)
+OK   y < 1/96: (1 - y)^-8 < 9/8, so -r_1 <= 64 y s^8 <= 64 y (1 - y)^-8 < 72 y
+OK   -r_1 >= 64 y ((1 - 2y)^4 - 4y) > 0
+OK   (Th3^4 + Th4^4)(0.102) = 2 Th4^4 + Th2^4 <= 2(1 - 2X + 2X^4)^4 + 16X(1 - X^2)^-4 < 13/5  [2.50553]
+OK   (Th3^4 + Th4^4) Th2^8 <= (13/5) 256 (9/8) y = 748.8 y < 750 y
+--- Part 5  Omega > 0 on [u_B, oo)
+OK   s_o = (1 + sqrt(1 + 2 pi^2))/(2 pi) > 7/8 > 1/(2 pi)  [0.881243]
+OK   max e^{-2 pi s}(2 s^2 - 1) = h(s_o) <= h(7/8) = (7/(4 pi)) e^{-7 pi/4} < 1/400  [0.00229005]
+OK   s(1 - s^2) decreases on [1/sqrt 2, 1] (3s^2 >= 3/2 > 1), so it is at most (1/sqrt 2)(1/2) = 1/(2 sqrt 2) on [s_B, 1]
+     [value] e^{-4 pi} <=                                               3.511e-06
+     [value] 48 (19/20)^3/pi^3 >=                                       1.3166805
+     [value] 6912 e^{-4 pi} <=                                          0.024268032
+     [value] (6/pi) 72/400 = 27/(25 pi) <=                              0.34394904
+     [value] (750/4)(1/96)/(2 sqrt 2) = 125/(128 sqrt 2) <=             0.69053571
+OK   48 (19/20)^3/pi^3 > 13/10, 6912 e^{-4 pi} < 1/40, 27/(25 pi) < 7/20, 125/(128 sqrt 2) < 7/10
+OK   13/10 - 1/40 - 7/20 - 7/10 = 9/40 > 0
+--- Part 6  (6.8): I_3 < 1/500
+OK   int_0^oo cosh^{-8}(tau/2) dtau = 2 * 6!!/7!! = 32/35, Q_3 <= (1/16)(32/35) sinh^-4 = 2/(35 sinh^4), (2/35)^2 = 4/1225
+OK   s^28 Pi^-10 <= (1 - y)^-28 (1 - 2y)^-20 < 5/2 for y < 1/96  [2.04268]
+OK   (r/Pi) l' <= (32 y/(19/20)) l' = (640/19) l' e^{-2l'} <= (640/19) 2.29 e^{-4.58} < 1 (l e^{-2l} decreases for l > 1/2, l' > 2.29)  [0.791424]
+OK   16^7/(1225*32) * (5/2) * 5/pi^4 < 900  [880.532]
+OK   t^3 <= 8 e^{3(t-2)/2} for t >= 2 (log(t/2) <= t/2 - 1), so int_2^oo t^3 e^{-7t} dt <= 8 e^{-3} int_2^oo e^{-11t/2} dt = (16/11) e^{-14}
+OK   I_3 <= 900 int_{l'_B}^oo t^3 e^{-7t} dt <= 900 int_2^oo ... <= (14400/11) e^{-14} < 1/500  [0.00108916]
+--- Part 7  the four integrals of Section 6.6 (N = 30) and their consequences
+OK   f_{k+1} <= f_k/2, |binom(1/2,k)| decreasing, 0 <= e_k < 4 log 2 (k <= 31)
+     [value] pi xi_1 in [-2.63853529, -2.63850563], width               2.97e-05
+     [value] pi xi_2 in [-3.11121294, -3.1111723], width                4.06e-05
+     [value] pi xi_3 in [-3.06356775, -3.06347996], width               8.78e-05
+     [value] pi xi_4 in [-2.92371665, -2.92316785], width               0.000549
+OK   pi xi_1..pi xi_4 enclosed with width < 1e-3, inside the rounding intervals of the printed values -2.64, -3.11, -3.06, -2.92 (correctly rounded to the digits shown)
+     [value] omega_2 - omega_1 >= (from the printed values)             0.036173037
+     [value] omega_2 - omega_1 <=                                       0.036975407
+     [value] omega_3 - omega_2 >=                                       0.0028497426
+     [value] omega_3 - omega_2 <=                                       0.0037315552
+OK   kappa_1 = (8/9)^2, kappa_2 = (24/25)^2, kappa_3 = (48/49)^2: (3/64) kappa_n = 1/27, 27/625, 108/2401
+OK   from the printed values: omega_2 - omega_1 in (1/30, 19/500), omega_3 - omega_2 in (1/400, 1/250)
+OK   nu_3 = 7/2, nu_4 = 9/2: 1 - 1/(2 nu^2) = 47/49, 79/81
+     [value] xi~_4 - xi~_3 >= (from the printed values)                 0.024612173
+OK   from the printed values: xi~_4 - xi~_3 > 1/50; T_3 = -(1/2)(xi~_4 - xi~_3) + 2 I_3 < -1/100 + 2/500 < 0
+     [sizes] largest numerator/denominator length (decimal digits):
+       pi, log 2, sqrt 2 enclosures                                             8
+       B.5 values at q0 (exact closed forms)                                    46
+       B.5 printed bounds and q0 powers                                         5
+       (6.12)                                                                   64
+       Omega > 0                                                                8
+       I_3                                                                      90
+       Section 6.6: exact coefficients of the integrated polynomial in log 2    825
+       Section 6.6: common denominator of the truncated product                 245
+       Section 6.5-6.6 conclusions from printed values                          9
+All 58 checks passed in 0.1 s.

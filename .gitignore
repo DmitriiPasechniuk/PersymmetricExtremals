@@ -1,0 +1,8 @@
+# Repository content: code/, lean/, README.md
+/*
+!/.gitignore
+!/README.md
+!/code/
+code/results/*.png
+!/lean/
+lean/.lake/*
