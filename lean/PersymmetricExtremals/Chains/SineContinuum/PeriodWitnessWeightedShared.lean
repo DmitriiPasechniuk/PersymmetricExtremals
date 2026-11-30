@@ -1,0 +1,11 @@
+import PersymmetricExtremals.Chains.SineContinuum.PeriodWitnessWeightedData
+import PersymmetricExtremals.Chains.SineContinuum.PeriodWitnessFactorData
+
+namespace PersymmetricExtremals.Chains.SineContinuum
+
+set_option maxRecDepth 16384
+set_option maxHeartbeats 5000000
+
+
+
+end PersymmetricExtremals.Chains.SineContinuum

@@ -1,0 +1,13 @@
+import PersymmetricExtremals.Chains.SineContinuum.PeriodWitnessFactorData
+import PersymmetricExtremals.Chains.SineContinuum.PeriodCertificateTerms
+
+namespace PersymmetricExtremals.Chains.SineContinuum
+
+set_option maxRecDepth 16384
+set_option maxHeartbeats 5000000
+
+theorem periodBaseScaleIdentified :
+    periodTruncatedBaseDenominator = (101374692842769733763833650167472569985010802427344118546279432406890280869049648876283807499363962830521581931974096576737925952094438290011462549046405578498501496001001047768987074071752225358325840238587933244784640000:ℚ) := by
+  decide +kernel
+
+end PersymmetricExtremals.Chains.SineContinuum

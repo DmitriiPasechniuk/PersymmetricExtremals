@@ -1,0 +1,121 @@
+import PersymmetricExtremals.Chains.SineContinuum.PeriodWitnessFactors
+import PersymmetricExtremals.Chains.SineContinuum.PeriodWitnessWeightedShared
+import PersymmetricExtremals.Chains.SineContinuum.PeriodWitnessWeightedCheck0
+import PersymmetricExtremals.Chains.SineContinuum.PeriodWitnessWeightedCheck1
+import PersymmetricExtremals.Chains.SineContinuum.PeriodWitnessWeightedCheck2
+import PersymmetricExtremals.Chains.SineContinuum.PeriodWitnessWeightedCheck3
+import PersymmetricExtremals.Chains.SineContinuum.PeriodWitnessWeightedJStep1Check
+import PersymmetricExtremals.Chains.SineContinuum.PeriodWitnessWeightedJStep2Check
+import PersymmetricExtremals.Chains.SineContinuum.PeriodWitnessWeightedJStep3Check
+import PersymmetricExtremals.Chains.SineContinuum.PeriodWitnessWeightedJStep4Check
+import PersymmetricExtremals.Chains.SineContinuum.PeriodWitnessWeightedAssembly
+import PersymmetricExtremals.Chains.SineContinuum.PeriodCertificateRecurrence
+import PersymmetricExtremals.Chains.SineContinuum.PeriodIntegerProductCertificate
+
+namespace PersymmetricExtremals.Chains.SineContinuum
+
+set_option maxRecDepth 16384
+set_option maxHeartbeats 5000000
+
+theorem periodJZeroProductPolynomial :
+    periodIntegerPolynomial periodWitnessWeightedJ0 =
+      periodIntegerPolynomial periodWitnessJZero * periodIntegerPolynomial periodWitnessBaseX := by
+  have h : ∀ pair ∈ periodJZeroProductSlices, periodTermsMul pair.1 periodWitnessBaseX = pair.2 := by
+    intro pair hp
+    simp only [periodJZeroProductSlices, List.mem_cons, List.not_mem_nil, or_false] at hp
+    rcases hp with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
+    · exact periodJZeroProductCheck0
+    · exact periodJZeroProductCheck1
+    · exact periodJZeroProductCheck2
+    · exact periodJZeroProductCheck3
+    · exact periodJZeroProductCheck4
+    · exact periodJZeroProductCheck5
+    · exact periodJZeroProductCheck6
+    · exact periodJZeroProductCheck7
+  simpa only [periodJZeroProductInputs,periodJZeroProductOutputs] using
+    periodIntegerPolynomial_checked_product periodWitnessBaseX periodJZeroProductSlices h
+
+
+private theorem periodWitnessXPolynomial :
+    periodIntegerPolynomial periodWitnessX = periodRatCoordinateX := by
+  simp [periodIntegerPolynomial,periodTermsMap,periodTermsPolynomial,periodTermPolynomial,
+    periodWitnessX,periodRatCoordinateX,sub_eq_add_neg]
+
+private theorem periodWitnessYPolynomial :
+    periodIntegerPolynomial periodWitnessY = periodRatCoordinateY := by
+  simp [periodIntegerPolynomial,periodTermsMap,periodTermsPolynomial,periodTermPolynomial,
+    periodWitnessY,periodRatCoordinateY,sub_eq_add_neg,map_ofNat]
+
+private theorem periodBaseXSquareScaled :
+    periodIntegerPolynomial periodWitnessBaseXSquare =
+      MvPolynomial.C (101374692842769733763833650167472569985010802427344118546279432406890280869049648876283807499363962830521581931974096576737925952094438290011462549046405578498501496001001047768987074071752225358325840238587933244784640000:ℚ)*periodRatProductBase*periodRatCoordinateX^2 := by
+  rw [← periodBaseXSquareCheck, ← periodBaseXCheck]
+  simp only [periodIntegerPolynomial_mul,periodBasisBase_exact,periodWitnessXPolynomial,periodRatProductBase]
+  ring
+
+theorem periodWeightedJ0Exact :
+    periodIntegerPolynomial periodWitnessWeightedJ0 =
+      MvPolynomial.C (31690246949296205819222901112671898021758023955365339337068100036353713194966553456911783198110631176467031109153019685414326882596949437671413115953531573705668463439478036653626714780152062665438554946428609120381418547333237493989376000000:ℚ)*periodRatWeightedJ 0 := by
+  have hJ : periodIntegerPolynomial periodWitnessJZero =
+      MvPolynomial.C (312605109427529318400:ℚ)*periodRatJTruncated 0 := by
+    rw [← periodInitialJIdentified,periodIntegerPolynomial,periodIntegerInitialJ_polynomial,periodInitialJScaleIdentified]
+  rw [periodJZeroProductPolynomial, ← periodBaseXCheck]
+  simp only [periodIntegerPolynomial_mul,periodBasisBase_exact,periodWitnessXPolynomial,hJ]
+  rw [mul_comm (MvPolynomial.C (312605109427529318400:ℚ)*periodRatJTruncated 0)]
+  have hScale : (101374692842769733763833650167472569985010802427344118546279432406890280869049648876283807499363962830521581931974096576737925952094438290011462549046405578498501496001001047768987074071752225358325840238587933244784640000:ℚ)*(312605109427529318400:ℚ) = (31690246949296205819222901112671898021758023955365339337068100036353713194966553456911783198110631176467031109153019685414326882596949437671413115953531573705668463439478036653626714780152062665438554946428609120381418547333237493989376000000:ℚ) := by norm_num
+  simpa only [periodRatProductBase,hScale] using
+    (periodRatWeightedJ_scaled_zero (101374692842769733763833650167472569985010802427344118546279432406890280869049648876283807499363962830521581931974096576737925952094438290011462549046405578498501496001001047768987074071752225358325840238587933244784640000:ℚ) (312605109427529318400:ℚ)).symm
+
+
+
+
+theorem periodWeightedJ1Exact :
+    periodIntegerPolynomial periodWitnessWeightedJ1 =
+      MvPolynomial.C (63380493898592411638445802225343796043516047910730678674136200072707426389933106913823566396221262352934062218306039370828653765193898875342826231907063147411336926878956073307253429560304125330877109892857218240762837094666474987978752000000:ℚ)*periodRatWeightedJ 1 := by
+  rw [← periodWeightedJStep1Check]
+  simp only [periodIntegerPolynomial_add,periodIntegerPolynomial_mul,periodIntegerPolynomial_constant,
+    periodBaseXSquareScaled,periodWitnessYPolynomial,periodWeightedJ0Exact]
+  have h := periodRatWeightedJ_scaled_step 0 31690246949296205819222901112671898021758023955365339337068100036353713194966553456911783198110631176467031109153019685414326882596949437671413115953531573705668463439478036653626714780152062665438554946428609120381418547333237493989376000000 101374692842769733763833650167472569985010802427344118546279432406890280869049648876283807499363962830521581931974096576737925952094438290011462549046405578498501496001001047768987074071752225358325840238587933244784640000 (by decide)
+  norm_num at h ⊢
+  simpa only [mul_assoc] using h.symm
+
+
+
+
+theorem periodWeightedJ2Exact :
+    periodIntegerPolynomial periodWitnessWeightedJ2 =
+      MvPolynomial.C (253521975594369646553783208901375184174064191642922714696544800290829705559732427655294265584885049411736248873224157483314615060775595501371304927628252589645347707515824293229013718241216501323508439571428872963051348378665899951915008000000:ℚ)*periodRatWeightedJ 2 := by
+  rw [← periodWeightedJStep2Check]
+  simp only [periodIntegerPolynomial_add,periodIntegerPolynomial_mul,periodIntegerPolynomial_constant,
+    periodBaseXSquareScaled,periodWitnessYPolynomial,periodWeightedJ1Exact]
+  have h := periodRatWeightedJ_scaled_step 1 63380493898592411638445802225343796043516047910730678674136200072707426389933106913823566396221262352934062218306039370828653765193898875342826231907063147411336926878956073307253429560304125330877109892857218240762837094666474987978752000000 101374692842769733763833650167472569985010802427344118546279432406890280869049648876283807499363962830521581931974096576737925952094438290011462549046405578498501496001001047768987074071752225358325840238587933244784640000 (by decide)
+  norm_num at h ⊢
+  simpa only [mul_assoc] using h.symm
+
+
+
+
+theorem periodWeightedJ3Exact :
+    periodIntegerPolynomial periodWitnessWeightedJ3 =
+      MvPolynomial.C (1521131853566217879322699253408251105044385149857536288179268801744978233358394565931765593509310296470417493239344944899887690364653573008227829565769515537872086245094945759374082309447299007941050637428573237778308090271995399711490048000000:ℚ)*periodRatWeightedJ 3 := by
+  rw [← periodWeightedJStep3Check]
+  simp only [periodIntegerPolynomial_add,periodIntegerPolynomial_mul,periodIntegerPolynomial_constant,
+    periodBaseXSquareScaled,periodWitnessYPolynomial,periodWeightedJ2Exact]
+  have h := periodRatWeightedJ_scaled_step 2 253521975594369646553783208901375184174064191642922714696544800290829705559732427655294265584885049411736248873224157483314615060775595501371304927628252589645347707515824293229013718241216501323508439571428872963051348378665899951915008000000 101374692842769733763833650167472569985010802427344118546279432406890280869049648876283807499363962830521581931974096576737925952094438290011462549046405578498501496001001047768987074071752225358325840238587933244784640000 (by decide)
+  norm_num at h ⊢
+  simpa only [mul_assoc] using h.symm
+
+
+
+
+theorem periodWeightedJ4Exact :
+    periodIntegerPolynomial periodWitnessWeightedJ4 =
+      MvPolynomial.C (12169054828529743034581594027266008840355081198860290305434150413959825866867156527454124748074482371763339945914759559199101522917228584065822636526156124302976689960759566074992658475578392063528405099428585902226464722175963197691920384000000:ℚ)*periodRatWeightedJ 4 := by
+  rw [← periodWeightedJStep4Check]
+  simp only [periodIntegerPolynomial_add,periodIntegerPolynomial_mul,periodIntegerPolynomial_constant,
+    periodBaseXSquareScaled,periodWitnessYPolynomial,periodWeightedJ3Exact]
+  have h := periodRatWeightedJ_scaled_step 3 1521131853566217879322699253408251105044385149857536288179268801744978233358394565931765593509310296470417493239344944899887690364653573008227829565769515537872086245094945759374082309447299007941050637428573237778308090271995399711490048000000 101374692842769733763833650167472569985010802427344118546279432406890280869049648876283807499363962830521581931974096576737925952094438290011462549046405578498501496001001047768987074071752225358325840238587933244784640000 (by decide)
+  norm_num at h ⊢
+  simpa only [mul_assoc] using h.symm
+
+end PersymmetricExtremals.Chains.SineContinuum

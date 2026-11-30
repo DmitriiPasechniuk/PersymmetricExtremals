@@ -1,0 +1,19 @@
+import PersymmetricExtremals.Chains.SineContinuum.PeriodWitnessWeightedData0
+import PersymmetricExtremals.Chains.SineContinuum.PeriodWitnessWeightedData1
+import PersymmetricExtremals.Chains.SineContinuum.PeriodWitnessWeightedData2
+import PersymmetricExtremals.Chains.SineContinuum.PeriodWitnessWeightedData3
+import PersymmetricExtremals.Chains.SineContinuum.PeriodWitnessWeightedData4
+import PersymmetricExtremals.Chains.SineContinuum.PeriodWitnessWeightedData5
+import PersymmetricExtremals.Chains.SineContinuum.PeriodWitnessWeightedData6
+import PersymmetricExtremals.Chains.SineContinuum.PeriodWitnessWeightedData7
+import PersymmetricExtremals.Chains.SineContinuum.PeriodWitnessWeightedData8
+import PersymmetricExtremals.Chains.SineContinuum.PeriodWitnessWeightedData9
+
+namespace PersymmetricExtremals.Chains.SineContinuum
+
+set_option maxRecDepth 16384
+set_option maxHeartbeats 5000000
+
+
+
+end PersymmetricExtremals.Chains.SineContinuum

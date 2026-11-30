@@ -1,0 +1,16 @@
+import PersymmetricExtremals.Chains.SineContinuum.PeriodWitnessFactorData0
+import PersymmetricExtremals.Chains.SineContinuum.PeriodWitnessFactorData1
+import PersymmetricExtremals.Chains.SineContinuum.PeriodWitnessFactorData2
+import PersymmetricExtremals.Chains.SineContinuum.PeriodWitnessFactorData3
+import PersymmetricExtremals.Chains.SineContinuum.PeriodWitnessFactorData4
+import PersymmetricExtremals.Chains.SineContinuum.PeriodWitnessFactorData5
+import PersymmetricExtremals.Chains.SineContinuum.PeriodWitnessFactorData6
+
+namespace PersymmetricExtremals.Chains.SineContinuum
+
+set_option maxRecDepth 16384
+set_option maxHeartbeats 5000000
+
+
+
+end PersymmetricExtremals.Chains.SineContinuum
