@@ -81,6 +81,7 @@ import PersymmetricExtremals.Chains.SineContinuum.NormalProfileWeights
 import PersymmetricExtremals.Chains.SineContinuum.CuspEllipticMoments
 import PersymmetricExtremals.Chains.SineContinuum.CuspConstantValues
 import PersymmetricExtremals.Chains.SineContinuum.CuspElementaryBounds
+import PersymmetricExtremals.Chains.SineContinuum.CuspRamanujanPetersson
 import PersymmetricExtremals.Chains.SineContinuum.CuspTriangleContour
 import PersymmetricExtremals.Chains.SineContinuum.CuspTriangularSeries
 import PersymmetricExtremals.Finite.CosineLegendreEdgeSum
@@ -262,11 +263,13 @@ Conventions.
   assembled, and the block at its printed place says where: Theorem 1.2 is stated in the
   Section 7 block, and the variants after it and Theorem 1.1 right after that block;
   Theorem A.1 is stated at the start of Appendix A.
-* The Hecke relations for the coefficients of `g` and Deligne's bound, which the text uses for
-  `|a_n| ≤ d(n) n^(5/2)` and for absolute convergence on `Re s > 7/2`, are not formalized. The
-  final bound `|a_n| ≤ 2n³` and the tail majorant of the fast series are proved elementarily,
-  and the Dirichlet series converge absolutely on `Re s > 4`; the blocks of Sections 1.3 and 8
-  state the corresponding differences.
+* Deligne's bound `|a_p| ≤ 2p^(5/2)` for the coefficients of `g` is the one external input. It
+  enters as the explicit hypothesis `RamanujanPeterssonGeneral.Statement`, the statement of
+  `ramanujan_petersson` for `Γ₀(N)` copied verbatim from AxiomMath/RamanujanPetersson,
+  `Challenge/Basic.lean`, commit `dd91d581966c5c49e9b1221afe2530e326718dba`
+  (`section_8_ramanujan_petersson_hypothesis`). Only `|a_n| ≤ d(n) n^(5/2)` and absolute
+  convergence on `Re s > 7/2` use it. The Hecke relations, the bound `|a_n| ≤ 2n³`, the
+  analytic continuations, the values and the error of the fast series are proved without it.
 -/
 
 namespace Article
@@ -1082,9 +1085,8 @@ theorem section_1_3_modular_objects {z : ℂ} (hz : 0 < z.im) :
 
 open Chains.SineContinuum in
 /-- The two normalized Mellin transforms are the unique entire continuations
-of the actual series on the elementary starting half-plane `Re s > 7`.
-Difference: the printed absolute convergence for `Re s > 7/2` rests on Deligne's bound, which is
-not formalized; `section_8_dirichlet_half_plane` gives absolute convergence for `Re s > 4`. -/
+of the actual series on the elementary starting half-plane `Re s > 7`. The printed absolute
+convergence for `Re s > 7/2` is `section_8_dirichlet_abscissa`, under Deligne's bound. -/
 theorem section_1_3_l_functions :
     Differentiable ℂ cuspL ∧ Differentiable ℂ cuspLTwist ∧
     (∀ s : ℂ, 7 < s.re →
@@ -9035,9 +9037,8 @@ theorem section_8_mellin_objects :
 open Chains.SineContinuum in
 /-- Both normalized integrals agree with the absolutely convergent Dirichlet series
 of the indicated coefficients on the half-plane `Re s > 7`; `section_8_dirichlet_half_plane`
-gives `Re s > 4`.
-Difference: the text extends the series to `Re s > 7/2` by Deligne's bound on the
-coefficients, which is not formalized. -/
+gives `Re s > 4`, and `section_8_dirichlet_abscissa` gives the printed `Re s > 7/2` under
+Deligne's bound. -/
 theorem section_8_mellin_domain :
     (∀ s : ℂ, MellinConvergent (cuspG ∘ cuspImaginary) s ∧
       MellinConvergent (cuspTwist ∘ cuspImaginary) s) ∧
@@ -9051,7 +9052,7 @@ open Chains.SineContinuum in
 /-- Both Dirichlet series converge absolutely on `Re s > 4` and agree there with the
 normalized integrals. The proof uses Hecke's bound `|a_n| ≤ C n³`, proved from the
 product for `g` and its transformation law.
-Difference: the printed half-plane is `Re s > 7/2`, from Deligne's bound. -/
+The printed half-plane `Re s > 7/2` is `section_8_dirichlet_abscissa`. -/
 theorem section_8_dirichlet_half_plane :
     ∀ s : ℂ, 4 < s.re →
       Summable (fun n => ‖LSeries.term cuspCoefficient s n‖) ∧
@@ -9059,6 +9060,18 @@ theorem section_8_dirichlet_half_plane :
       HasSum (LSeries.term cuspCoefficient s) (cuspL s) ∧
       HasSum (LSeries.term (fun n => cuspCharacter n * cuspCoefficient n) s) (cuspLTwist s) :=
   fun _ hs => cusp_dirichlet_absolute hs
+
+open Chains.SineContinuum in
+/-- The printed half-plane: under Deligne's bound (the hypothesis `hRP`, see
+`section_8_ramanujan_petersson_hypothesis`), both Dirichlet series converge absolutely on
+`Re s > 7/2` and agree there with the normalized integrals. -/
+theorem section_8_dirichlet_abscissa (hRP : RamanujanPeterssonGeneral.Statement) :
+    ∀ s : ℂ, 7/2 < s.re →
+      Summable (fun n => ‖LSeries.term cuspCoefficient s n‖) ∧
+      Summable (fun n => ‖LSeries.term (fun n => cuspCharacter n * cuspCoefficient n) s n‖) ∧
+      HasSum (LSeries.term cuspCoefficient s) (cuspL s) ∧
+      HasSum (LSeries.term (fun n => cuspCharacter n * cuspCoefficient n) s) (cuspLTwist s) :=
+  fun _ hs => cusp_dirichlet_abscissa hRP hs
 
 /-! ## Section 8, p. 31, Theta form
 
@@ -9343,9 +9356,8 @@ theorem section_8b_cusp_decay_and_entire :
 
 /-! ## Section 8, p. 32, Eisenstein and cusp parts
 
-Difference: the printed extension to `Re s > 7/2` relies on Deligne's bound on the
-coefficients, which is not formalized; `section_8_dirichlet_half_plane` gives absolute
-convergence on `Re s > 4`. -/
+The printed extension to `Re s > 7/2` is `section_8_dirichlet_abscissa`, under Deligne's
+bound. -/
 
 open Chains.SineContinuum in
 theorem orw_twelve_triangular_numbers {X : ℂ} (hX : ‖X‖ < 1) :
@@ -9510,11 +9522,12 @@ theorem section_8d_triangle_integrals :
 
 /-! ## Section 8, p. 33, The fast series
 
-Difference: the Hecke multiplicativity and prime-power recurrence of the coefficients,
-Deligne's bound `|a_p| ≤ 2p^(5/2)` and its consequence `|a_n| ≤ d(n) n^(5/2)` are not
-formalized. The final bound `|a_n| ≤ 2n³` is proved from the product for `g` and its transformation
-law (8.3), by a Cauchy estimate on the circle of radius `exp(-6/n)`; the majorant of the omitted terms and the
-printed error of the five-term series follow from it as in the text. -/
+The Hecke relations are proved: `g` is a cusp form of weight 6 on `Γ₀(4)` and an eigenform of
+every `T_p`, `p` odd (`section_8_modular_form`). Deligne's bound enters as the hypothesis of
+`section_8e_deligne_bounds`. The final bound `|a_n| ≤ 2n³` is proved without it, from the product
+for `g` and its transformation law (8.3), by a Cauchy estimate on the circle of radius
+`exp(-6/n)`; the majorant of the omitted terms and the printed error of the five-term series
+follow from it as in the text. -/
 
 open Chains.SineContinuum MeasureTheory in
 theorem section_8e_fast_series_identity :
@@ -9538,6 +9551,52 @@ divisors is empty. -/
 theorem section_8e_divisor_count (n : ℕ) :
     (n.divisors.card : ℝ) ≤ 2 * Real.sqrt (n : ℝ) :=
   divisorCount_le_twice_sqrt n
+
+open Chains.SineContinuum RamanujanPeterssonGeneral CongruenceSubgroup ModularForm in
+/-- Deligne's theorem as it enters the formalization: the statement of `ramanujan_petersson` for
+`Γ₀(N)` from AxiomMath/RamanujanPetersson, `Challenge/Basic.lean`, commit
+`dd91d581966c5c49e9b1221afe2530e326718dba`, copied verbatim (hypothesis names dropped). It is used
+only as an explicit hypothesis. -/
+theorem section_8_ramanujan_petersson_hypothesis :
+    RamanujanPeterssonGeneral.Statement =
+      ∀ (N : ℕ) [NeZero N] (k : ℤ), 2 ≤ k → ∀ f : CuspForm (Gamma0 N) k,
+        (UpperHalfPlane.qExpansion 1 f).coeff 1 = 1 →
+        (∀ p : ℕ, p.Prime → ¬ p ∣ N → ∃ c : ℂ, ∀ n : ℕ, (UpperHalfPlane.qExpansion 1 f).coeff (p * n) +
+          (if p ∣ n then (p : ℂ) ^ (k - 1) * (UpperHalfPlane.qExpansion 1 f).coeff (n / p) else 0) =
+            c * (UpperHalfPlane.qExpansion 1 f).coeff n) →
+        ∀ p : ℕ, p.Prime → ¬ p ∣ N →
+          ‖(UpperHalfPlane.qExpansion 1 f).coeff p‖ ≤ 2 * (p : ℝ) ^ (((k : ℝ) - 1) / 2) :=
+  rfl
+
+open Chains.SineContinuum RamanujanPeterssonGeneral CongruenceSubgroup ModularForm in
+/-- `g` as a Mathlib cusp form of weight 6 on `Γ₀(4)`: its `q`-expansion coefficients are the
+`a_n`, with `a_1 = 1`, and it is an eigenform of every Hecke operator `T_p`, `p` odd, in the sense
+of the hypothesis. -/
+theorem section_8_modular_form :
+    (∀ τ : UpperHalfPlane, cuspFormG τ = cuspG (τ : ℂ)) ∧
+    (∀ n : ℕ, (UpperHalfPlane.qExpansion 1 cuspFormG).coeff n = cuspCoefficient n) ∧
+    RamanujanPeterssonGeneral.coeff cuspFormG 1 = 1 ∧
+    (∀ p : ℕ, p.Prime → ¬ p ∣ 4 → ∃ c : ℂ, IsHeckeEigenformAt cuspFormG p c) :=
+  ⟨cuspFormG_apply, cuspFormG_coeff, cuspFormG_coeff_one, cuspFormG_heckeEigen⟩
+
+open Chains.SineContinuum in
+/-- The Hecke relations: the coefficients are multiplicative, `a_1 = 1`, and at every odd prime
+`a_{p^{r+1}} = a_p a_{p^r} - p⁵ a_{p^{r-1}}`. -/
+theorem section_8e_hecke_relations :
+    cuspCoefficient 1 = 1 ∧
+    (∀ m n : ℕ, m.Coprime n → cuspCoefficient (m * n) = cuspCoefficient m * cuspCoefficient n) ∧
+    (∀ p : ℕ, p.Prime → p ≠ 2 → ∀ r : ℕ, cuspCoefficient (p ^ (r + 2)) =
+      cuspCoefficient p * cuspCoefficient (p ^ (r + 1)) - (p : ℂ) ^ 5 * cuspCoefficient (p ^ r)) :=
+  ⟨cuspCoefficient_one, fun _ _ h => cuspCoefficient_mul_coprime h,
+    fun _ hp hp2 r => cuspCoefficient_prime_pow_succ_succ hp hp2 r⟩
+
+open Chains.SineContinuum in
+/-- Deligne's bound `|a_p| ≤ 2p^(5/2)` and its consequence `|a_n| ≤ d(n) n^(5/2)`, under the
+hypothesis `hRP` (`section_8_ramanujan_petersson_hypothesis`). -/
+theorem section_8e_deligne_bounds (hRP : RamanujanPeterssonGeneral.Statement) :
+    (∀ p : ℕ, p.Prime → ‖cuspCoefficient p‖ ≤ 2 * (p : ℝ) ^ ((5 : ℝ) / 2)) ∧
+    (∀ n : ℕ, ‖cuspCoefficient n‖ ≤ (n.divisors.card : ℝ) * (n : ℝ) ^ ((5 : ℝ) / 2)) :=
+  ⟨fun _ hp => cuspCoefficient_prime_bound hRP hp, cuspCoefficient_divisor_bound hRP⟩
 
 open Chains.SineContinuum in
 /-- The final inequality of the coefficient bound, `|a_n| ≤ 2n³`, for every `n`. -/
