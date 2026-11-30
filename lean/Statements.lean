@@ -2702,8 +2702,9 @@ theorem section_3_3_energy_prefactor (m : PackingDensity)
     exact hEB
 
 open Chains Continuum GroundState StringMeasure MeasureTheory in
-/-- Both suprema for the actual free-end form are attained.
-The equalities at a quantile hold even at atomic cuts. -/
+/-- Both suprema for the actual free-end form are attained, at `G(z,z)` and `G(z,z) - 1/c`, over
+nonempty sets bounded above: `genuine_3_3_suprema_attained`. The equalities at a quantile hold even
+at atomic cuts. -/
 theorem section_3_3_mean_zero_optimization (m : PackingDensity)
     (hm : 0 < ∫ x, m.value x) (hc : HasCompactSupport m.value) (p : UnitPoint) :
     let z := stringQuantile m hm hc p
@@ -2717,6 +2718,27 @@ theorem section_3_3_mean_zero_optimization (m : PackingDensity)
     c*stringExpGreen m hm hc z z = 1+c*sSup B := by
   obtain ⟨hA,hB⟩ := stringGreen_supremum m hm hc p
   exact ⟨hA,fun _ hg a => stringFormQuadratic_add_const m hm hc hg a,hB⟩
+
+open Chains Continuum GroundState StringMeasure MeasureTheory ProbabilityTheory in
+/-- The two suprema of `section_3_3_mean_zero_optimization` are taken over nonempty sets bounded
+above and are attained, with values `G(z,z)` and `G(z,z) - 1/c`. -/
+theorem genuine_3_3_suprema_attained (m : PackingDensity)
+    (hm : 0 < ∫ x, m.value x) (hc : HasCompactSupport m.value) (p : UnitPoint) :
+    let z := stringQuantile m hm hc p
+    let c := coupling m*varpi m hm
+    let R := stringEvaluationQuotient m hm hc z
+    let A := R '' {f | StringFormDomain m hm hc f}
+    let B := R '' {g | StringMeanZeroDomain m hm hc g}
+    A.Nonempty ∧ BddAbove A ∧ IsGreatest A (stringExpGreen m hm hc z z) ∧
+    B.Nonempty ∧ BddAbove B ∧ IsGreatest B (stringExpGreen m hm hc z z - c⁻¹) := by
+  intro z c R A B
+  have hz : z ∈ closure {t | cdf (stringMeasure m hm hc) t ∈ Set.Ioo (0:ℝ) 1} :=
+    subset_closure (show cdf (stringMeasure m hm hc) z ∈ Set.Ioo (0:ℝ) 1 by
+      change cdf (stringMeasure m hm hc) (quantile (stringMeasure m hm hc) p) ∈ Set.Ioo (0:ℝ) 1
+      rw [cdf_quantile p.property]
+      exact p.property)
+  obtain ⟨hA, hB⟩ := stringGreen_rayleigh m hm hc z hz
+  exact ⟨hA.nonempty, hA.bddAbove, hA, hB.nonempty, hB.bddAbove, hB⟩
 
 open Chains Continuum GroundState StringMeasure MeasureTheory in
 open scoped InnerProductSpace in
@@ -3325,7 +3347,10 @@ theorem section_3_4_canonical_resolvent_series (p : UnitPoint) :
 
 open Chains Continuum GroundState SineContinuum StringMeasure MeasureTheory Real in
 /-- The exact reference levels give the normalized string spectrum and zero defect.
-  The index starts at the printed second level in the transformed sum. -/
+  The index starts at the printed second level in the transformed sum. This is the printed
+  conditional of Theorem 1.3; on the level of the bridge levels the defect vanishes for every
+  probability measure with the reference levels (`theorem_1_3_reference_levels`), and the uniform
+  measure has them (`theorem_1_3_reference_levels_attained`). -/
 theorem theorem_1_3_exact_spectrum (m : PackingDensity) (hm : 0 < ∫ x, m.value x)
     (hc : HasCompactSupport m.value)
     (hSpec : ∀ k : ℕ, m.eigenvalue k=(m.eigenvalue 0/referenceEigenvalue 0)*referenceEigenvalue k) :
@@ -3376,6 +3401,31 @@ theorem theorem_1_3_exact_spectrum (m : PackingDensity) (hm : 0 < ∫ x, m.value
     rw [hLevels,canonicalBridgeLevel,canonicalBridgeDegree,Nat.cast_succ,
       show (j:ℝ)+1+1=(j:ℝ)+2 by ring,one_div])
   exact ⟨hR,hSum,hh,by norm_num [Ω,hh],hLevels,hDefects⟩
+
+open Chains.SineContinuum Chains.StringMeasure MeasureTheory in
+/-- The spectral defect of `theorem_1_3_exact_spectrum` vanishes for every probability measure
+on `(0,1)` whose bridge levels are the reference levels `1/((j+1)(j+2))`. -/
+theorem theorem_1_3_reference_levels (θ : Measure UnitPoint) [IsProbabilityMeasure θ]
+    (h : ∀ j : ℕ, (bridgeCovarianceData θ).eigenvalue j = canonicalBridgeLevel j) :
+    (∀ j : ℕ, spatialDefectPrefix θ j = 0) ∧ spatialSigmaGap θ = 0 ∧
+    spatialHellingerConstant θ = 2 ∧ HasSum (spatialDefectSummand θ) 0 ∧
+    spatialSpectralDefect θ = 0 :=
+  spatialSpectralDefect_zero_of_levels θ h
+
+open Chains.SineContinuum Chains.StringMeasure MeasureTheory in
+/-- Non-vacuity of `theorem_1_3_reference_levels`: the uniform probability measure `dp` on
+`(0,1)` has the reference levels `1/((j+1)(j+2))`. -/
+theorem theorem_1_3_reference_levels_attained :
+    canonicalBridgeMeasure = (volume : Measure UnitPoint) ∧
+    canonicalBridgeMeasure.map Subtype.val = volume.restrict (Set.Ioo (0:ℝ) 1) ∧
+    IsProbabilityMeasure canonicalBridgeMeasure ∧
+    (∀ j : ℕ, (bridgeCovarianceData canonicalBridgeMeasure).eigenvalue j = canonicalBridgeLevel j ∧
+      canonicalBridgeLevel j = 1/(((j:ℝ)+1)*((j:ℝ)+2))) := by
+  refine ⟨rfl, canonicalBridgeMeasure_map, inferInstance, fun j => ⟨?_, ?_⟩⟩
+  · exact (bridge_sorted_levels_eq canonicalBridgeMeasure j).trans
+      (canonicalBridgeLegendre_spectral_list j)
+  · simp only [canonicalBridgeLevel, canonicalBridgeDegree, Nat.cast_succ, one_div]
+    rw [show (j:ℝ)+1+1 = (j:ℝ)+2 by ring]
 
 open Chains.SineContinuum MeasureTheory Real Set in
 /-- The reference form on the physical interval and the logarithmic bound
@@ -4367,7 +4417,8 @@ theorem section_5_3_gap_hellinger_identity (θ : Measure UnitPoint) [IsProbabili
     fun _ => spatialModeDefect_hellinger θ,h₁,h₂,h₃,spatialMode_gap_coefficients⟩
 
 open Chains.SineContinuum Chains.StringMeasure MeasureTheory Real Set in
-/-- The pointwise and integrated constants in the final Hellinger margin. -/
+/-- The pointwise and integrated constants in the final Hellinger margin.
+The supremum of `range Z` is over a nonempty set bounded above: `genuine_spatial_Z_bdd`. -/
 theorem section_5_3_stability_spatial_constants (θ : Measure UnitPoint) [IsProbabilityMeasure θ] :
     let H := bridgeHellinger θ canonicalBridgeMeasure
     let c := spatialHellingerConstant θ
@@ -5087,7 +5138,8 @@ interval `(0,δ)`; the orders as `u → ∞` are stated for `u ≥ 1` (growth of
 first three derivatives at most like `u⁴`) and for `u ≥ 2` (decay of `W_n`, `W_n'`, `W_n''`
 like `e^{-(2n+1)u}`). `1+o(1)` for `a_1` is the limit of the ratio. The vanishing boundary
 terms are the limits at both ends of `R W_n` and of the boundary form
-`axisAppellBoundary R W_n`, which is `B(R, W_n)`. -/
+`axisAppellBoundary R W_n`, which is `B(R, W_n)`.
+Three-fold differentiability of `R`, `W_n`, `a_1`, `a_2` on `u > 0`: `genuine_axis_derivatives`. -/
 theorem section_6_1_third_order_endpoints (n : ℕ) :
     let ν := (n:ℝ)+1/2
     (∀ (f : ℝ → ℝ) (u : ℝ), axisThirdOrder f u =
@@ -5472,6 +5524,8 @@ theorem display_6_10 {q : ℝ} (hq : 0 < q) (hle : q ≤ 1/72) :
   nomeKernel_value_bounds hq hle
 
 open Chains.SineContinuum in
+/-- The kernels are differentiable on `0 < q < 1`, with termwise derivatives:
+`genuine_nome_kernels_differentiable`. -/
 theorem display_6_11 {q : ℝ} (hq : 0 < q) (hle : q ≤ (1/72)/2) :
     |nomeKernelC q-1| ≤ 1600*q ∧ |nomeKernelE q-12| ≤ 1600*q ∧
     |parameterEuler nomeKernelC q| ≤ 1600*q ∧ |parameterEuler nomeKernelE q| ≤ 1600*q ∧
@@ -5610,6 +5664,7 @@ theorem section_6_3_large_u_kernel {u : ℝ} (hB : axisUB ≤ u) :
   ring
 
 open Chains.SineContinuum in
+/-- Integrability of the tail integrand: `genuine_B_5_tail_integrable`. -/
 theorem section_6_3_kernel_tail_support :
     (∀ u : ℝ, 0 < u → u ≤ axisUB → axisRDerivNegative u = 0) ∧
     axisKernelTail = ∫ u in Set.Ioi axisUB, axisKernelTailIntegrand u :=
@@ -5749,7 +5804,8 @@ Stated after Theorem 6.1, whose signs (5.5) the proof uses. -/
 
 open Chains.SineContinuum Chains.StringMeasure MeasureTheory Set Real in
 /-- The actual defect from Theorem 5.4. Index zero of the tail denotes mode three,
-  and index zero of the ordered spectrum denotes mode one. -/
+  and index zero of the ordered spectrum denotes mode one.
+The supremum of `range Z` is over a nonempty set bounded above: `genuine_spatial_Z_bdd`. -/
 theorem section_5_3_spectral_defect_data (θ : Measure UnitPoint) [IsProbabilityMeasure θ] :
     (∀ j : ℕ, spatialDefectPrefix θ j =
       ∑ i ∈ Finset.range (j+1), ((bridgeCovarianceData θ).eigenvalue i-canonicalBridgeLevel i)) ∧
@@ -5791,7 +5847,8 @@ theorem section_5_3_spectral_defect_data (θ : Measure UnitPoint) [IsProbability
 
 open Chains.SineContinuum Chains.StringMeasure MeasureTheory in
 /-- Theorem 5.4, p. 21, with finite terms moved to the right-hand side of the
-  extended energy inequality. The tail starts at printed mode three. -/
+  extended energy inequality. The tail starts at printed mode three.
+The supremum of `range Z` is over a nonempty set bounded above: `genuine_spatial_Z_bdd`. -/
 theorem theorem_5_4 (θ : Measure UnitPoint) [IsProbabilityMeasure θ] :
     ENNReal.ofReal ((measureEnergy canonicalBridgeMeasure (1/4)).toReal+
       (1/20)*(∫ s : UnitPoint, bridgeWeight s ∂(bridgeHellinger θ canonicalBridgeMeasure))-
@@ -5839,7 +5896,8 @@ open scoped Topology in
 `ν_n = n + 1/2`, `log⁺ = max(log, 0)`, `axisXiZero` is `Ξ₀`, `axisR` is `R`, `profileXi`,
 `profileXiTilde` and `profileOmega` are `ξ_n`, `ξ̃_n` and `ω_n`. The constants are
 explicit existential quantifiers, `C` for the kernel bound and `K` for the coefficient
-bound. The decay `|ξ_n| ≤ K (1+log n)²/n` is stated for `n ≥ 1`. -/
+bound. The decay `|ξ_n| ≤ K (1+log n)²/n` is stated for `n ≥ 1`.
+Three-fold differentiability of `R`, `W_n`, `a_1`, `a_2` on `u > 0`: `genuine_axis_derivatives`. -/
 theorem section_6_4_coefficient_decay :
     (∀ (n : ℕ) (u : ℝ), 0 < u →
       let ν := (n:ℝ)+1/2
@@ -6982,7 +7040,8 @@ theorem theorem_1_3 (m : PackingDensity) (hm : 0<∫ x, m.value x)
 
 open Chains Continuum GroundState StringMeasure SineContinuum Real MeasureTheory in
 /-- The spectral defect is finite, nonnegative, and given entirely by the
-  normalized eigenvalues of the actual density kernel. -/
+  normalized eigenvalues of the actual density kernel.
+The supremum of `range Z` is over a nonempty set bounded above: `genuine_spatial_Z_bdd`. -/
 theorem theorem_1_3_defect (m : PackingDensity) (hm : 0<∫ x, m.value x)
     (hc : HasCompactSupport m.value) :
     let θ := stringThetaUnit m hm hc
@@ -9305,7 +9364,9 @@ theorem display_8_4 {z : ℂ} (hz : 0 < z.im) :
 open Chains.SineContinuum in
 /-- The functional equations for the two Mellin transforms in Products and
 transformations (Section 8, p. 32). The associated Dirichlet series are identified in
-`section_8_mellin_domain`. -/
+`section_8_mellin_domain`.
+The third conjunct is the arithmetic of the center and of the root number `i⁶·(−1) = 1`; the
+Fricke eigenvalue `−1` itself is `section_8b_fricke_eigenvalue`. -/
 theorem section_8b_mellin_functional_equations :
     (∀ y : ℝ, 0 < y →
       cuspTwist (cuspImaginary (1 / (16 * y))) = (4 * (y : ℂ)) ^ 6 * cuspTwist (cuspImaginary y)) ∧
@@ -9326,6 +9387,8 @@ theorem section_8b_mellin_functional_equations :
         rw [show s + (6 - 2 * s) = 6 - s by ring]
 
 open Chains.SineContinuum in
+/-- The functional equations of `section_8b_mellin_functional_equations` and the relation between
+`L(g,2)` and `L(g,4)`. The Fricke eigenvalue `−1` is `section_8b_fricke_eigenvalue`. -/
 theorem section_8b_functional_equations :
     (∀ y : ℝ, 0 < y →
       cuspTwist (cuspImaginary (1 / (16 * y))) = (4 * (y : ℂ)) ^ 6 * cuspTwist (cuspImaginary y)) ∧
@@ -9336,6 +9399,26 @@ theorem section_8b_functional_equations :
     cuspL 2 = (6 / (Real.pi : ℂ)^2) * cuspL 4 := by
   obtain ⟨hF, hχ, hroot, hcompleted, hM⟩ := section_8b_mellin_functional_equations
   exact ⟨hF, hχ, hroot, hcompleted, hM, cuspL_two_eq_four⟩
+
+open Chains.SineContinuum in
+/-- The Fricke involution `W_4` of weight 6 acts on `g` with eigenvalue `-1`, so the root
+number of `section_8b_mellin_functional_equations` is `i^6·(-1) = 1`. -/
+theorem section_8b_fricke_eigenvalue :
+    (∀ z : ℂ, 0 < z.im →
+      (4:ℂ)^3 * (4*z)^(-6:ℤ) * cuspG (-1/(4*z)) = -cuspG z) ∧
+    Complex.I^6 * (-1 : ℂ) = 1 := by
+  have hI : Complex.I^6 = -1 := by
+    rw [show (6 : ℕ) = 2 * 3 by decide, pow_mul, Complex.I_sq]
+    norm_num
+  refine ⟨fun z hz => ?_, by rw [hI]; norm_num⟩
+  have hz0 : z ≠ 0 := fun h0 => by simp [h0] at hz
+  have h := cuspG_fricke hz
+  simp only [cuspFrickeMap, Complex.ofReal_ofNat] at h
+  have hpow : (-2*Complex.I*z)^6 = -(64*z^6) := by
+    linear_combination (64*z^6) * hI
+  rw [h, hpow, zpow_neg, zpow_ofNat]
+  field_simp
+  ring
 
 open Chains.SineContinuum Filter Asymptotics in
 open scoped Topology in
@@ -9611,7 +9694,8 @@ theorem section_8e_fast_bracket_bound {n : ℕ} (hn : 11 ≤ n) :
 
 open Chains.SineContinuum in
 /-- The omitted terms: every term with `n ≥ 11` is at most `(64·11/(10π)) n² e^(-πn)`, and the
-error of the five printed terms is at most the sum of these majorants over odd `n ≥ 11`. -/
+error of the five printed terms is at most the sum of these majorants over odd `n ≥ 11`.
+Summability of the majorant series: `genuine_8e_tail_series`. -/
 theorem section_8e_tail_majorant :
     (∀ n : ℕ, 11 ≤ n →
       ‖64*cuspCoefficient n*((Real.exp (-Real.pi*n)*
@@ -9625,6 +9709,7 @@ theorem section_8e_tail_majorant :
   ⟨fun _ hn => cuspFastTerm_majorant hn, cSin_fast_tail_majorant⟩
 
 open Chains.SineContinuum in
+/-- The geometric bound for the majorant series and its value. Summability of the majorant series: `genuine_8e_tail_series`. -/
 theorem section_8e_geometric_tail_bound :
     (64*11/(10*Real.pi)) * (∑' k : ℕ, (11+2*(k : ℝ))^2 *
         Real.exp (-Real.pi*(11+2*(k : ℝ)))) ≤
@@ -10487,7 +10572,9 @@ theorem section_A_3_network_form_residual {β : ℝ} (hβ : -1 < β) (n : ℕ) (
 
 open Finite.CosineModel Chains.SineContinuum.LegendreForm Real in
 /-- The printed size is `n+1`. Derivatives at a cell endpoint are taken
-from the smooth branch of that edge. -/
+from the smooth branch of that edge.
+The cell maxima are attained maxima of nonempty sets bounded above:
+`genuine_A_3_cell_maxima_bdd`. -/
 theorem display_A_7 {β : ℝ} (hβ : -1 < β) :
     ∃ C > (0:ℝ), ∀ n : ℕ, ∀ i : Fin (n+1),
       let t := legendreNode β n i
@@ -10505,7 +10592,9 @@ theorem display_A_7 {β : ℝ} (hβ : -1 < β) :
 open Finite.CosineModel Chains.SineContinuum.LegendreForm Real Set in
 /-- The three conductance-cell ranges and their finite sums use the actual
 one-sided derivatives of the Green kernel on each cell. The three ranges
-and the finite sum bounds have explicit constants. -/
+and the finite sum bounds have explicit constants.
+The cell maxima are attained maxima of nonempty sets bounded above:
+`genuine_A_3_cell_maxima_bdd`. -/
 theorem section_A_3_edge_cell_sum_proof {β : ℝ} (hβ : -1 < β) :
     (∃ B > (0:ℝ), ∀ n : ℕ, ∀ i : Fin (n+1),
       let t := legendreNode β n i
@@ -10623,7 +10712,9 @@ theorem section_A_3_edge_cell_sum_proof {β : ℝ} (hβ : -1 < β) :
 open Finite.CosineModel Chains.SineContinuum.LegendreForm Real in
 /-- The printed size is `n+1`. The cell maximum includes the two one-sided
 values of the second derivative of the weighted branch when the source
-belongs to the cell. The sum is empty in size one. -/
+belongs to the cell. The sum is empty in size one.
+The cell maxima are attained maxima of nonempty sets bounded above:
+`genuine_A_3_cell_maxima_bdd`. -/
 theorem display_A_8 {β : ℝ} (hβ : -1 < β) :
     ∃ C > (0:ℝ), ∀ n : ℕ, ∀ i : Fin (n+1),
       let t := legendreNode β n i
@@ -10640,7 +10731,9 @@ open Finite.CosineModel Chains.SineContinuum.LegendreForm Real Set MeasureTheory
 /-- Interior cells use the applicable smooth trace on either side of the
 source. For a nonempty pair of end cells the printed size is `n+1`.
 The cell masses and the near-end leakage bounds are explicit. The Taylor
-remainder bound uses the factor `h^4/384`. -/
+remainder bound uses the factor `h^4/384`.
+The cell maxima are attained maxima of nonempty sets bounded above:
+`genuine_A_3_cell_maxima_bdd`. -/
 theorem section_A_3_diagonal_cell_sum_proof {β : ℝ} (hβ : -1 < β) :
     (∃ C > (0:ℝ), ∀ n : ℕ, 0 < n → ∀ i : Fin (n+1),
       let t := legendreNode β n i
@@ -10698,7 +10791,9 @@ open Finite.CosineModel Chains.SineContinuum.LegendreForm Real MeasureTheory in
 /-- The lower resistance bound uses only the Green kernel sampled on
 the concrete cosine-chain grid, with its jump term in the source cell.
 The local estimates hold in both halves. The sum estimate uses sources
-in the left half, as in the article. -/
+in the left half, as in the article.
+The cell maxima are attained maxima of nonempty sets bounded above:
+`genuine_A_3_cell_maxima_bdd`. -/
 theorem section_A_3_network_form_lower {β : ℝ} (hβ : -1 < β) :
     (∀ n : ℕ, ∀ m : Fin n,
       let h := legendreStep β n
@@ -10759,7 +10854,9 @@ theorem section_A_3_network_form_lower {β : ℝ} (hβ : -1 < β) :
 open Finite.CosineModel Chains.SineContinuum.LegendreForm Real MeasureTheory in
 /-- All fluxes, conductances, and branch derivatives are those of the
 cosine-chain approximation to the angular Green kernel. The edge estimates
-hold for source vertices in either half of the grid. -/
+hold for source vertices in either half of the grid.
+The cell maxima are attained maxima of nonempty sets bounded above:
+`genuine_A_3_cell_maxima_bdd`. -/
 theorem section_A_3_network_flow_edge {β : ℝ} (hβ : -1 < β) :
     (∀ n : ℕ, ∀ i m : Fin (n+1),
       legendreGroundFlow β n i m + Finite.outgoing (legendreEdgeFlow β n i) m -
@@ -14040,6 +14137,8 @@ theorem section_B_5_majorant_at_q0 :
     ring
 
 open Chains.SineContinuum in
+/-- The kernels are differentiable on `0 < q < 1`, with termwise derivatives:
+`genuine_nome_kernels_differentiable`. -/
 theorem section_B_5_majorant_to_kernel :
     let q₀ := nomeKernelRadius
     let εC := nomeSeriesTail kernelCMajorantSeries 3 q₀
@@ -14215,6 +14314,7 @@ theorem section_B_5_tail_integrand_bound {u : ℝ} (hb : axisUB ≤ u) :
     axisTailT_hasDerivAt hu, (axis_nome_modes hu).2.2.2.2.2.1⟩
 
 open Chains.SineContinuum MeasureTheory Real in
+/-- Integrability of the three integrands: `genuine_B_5_tail_integrable`. -/
 theorem section_B_5_tail_integral_certificate :
     let t₀ := π^2 / axisEllCutoff
     axisTailT axisUB = t₀ ∧ 229/100 < t₀ ∧
@@ -14247,6 +14347,164 @@ theorem section_B_5_tail_integral_certificate :
     obtain ⟨h₁,h₂,_,h₄⟩ := axisKernelTail_nome_bounds (exp_pos (-t)) hr.1 hr.2
     exact axisTail_nome_factors hg h₁ h₂ h₄
       (sigma_nome_upper (exp_pos (-t)).le (hr.1.trans (by norm_num)))
+
+
+/-! ## Genuineness of bounded quantities
+
+Several statements above bound quantities that Lean defines with a default value outside their
+domain: a `tsum` of a non-summable family, an integral of a non-integrable function, a `deriv` at a
+point of non-differentiability, an `sSup` of a set that is empty or unbounded. The theorems below
+state that each such quantity is genuine, and the docstrings of the statements that use them
+point here. -/
+
+/-- Summability of the majorant series `∑_k (11+2k)² e^(-π(11+2k))` whose sum is bounded in
+`section_8e_tail_majorant` and `section_8e_geometric_tail_bound`. -/
+theorem genuine_8e_tail_series :
+    Summable (fun k : ℕ => (11+2*(k:ℝ))^2*Real.exp (-Real.pi*(11+2*(k:ℝ)))) := by
+  have hinj : Function.Injective (fun k : ℕ => 11+2*k) := by
+    intro x y h
+    change 11+2*x = 11+2*y at h
+    omega
+  have hs := (Real.summable_pow_mul_exp_neg_nat_mul 2 Real.pi_pos).comp_injective hinj
+  simpa [Function.comp_def, Nat.cast_add, Nat.cast_mul] using hs
+
+open Chains.SineContinuum MeasureTheory Real in
+/-- Integrability of the three integrands of `section_B_5_tail_integral_certificate`: the
+integrand of `axisKernelTail` on `(0,∞)`, the printed majorizing integrand on `(t₀,∞)` with
+`t₀ = π²/ℓ_*`, and `t³e^(-7t)` on `(2,∞)`. -/
+theorem genuine_B_5_tail_integrable :
+    IntegrableOn axisKernelTailIntegrand (Set.Ioi 0) ∧
+    IntegrableOn (fun t : ℝ => let r := exp (-t); exp (-7*t) *
+        (sigma₁ r^28 / nomePi r^10) * ((nomePiOne r/nomePi r) * t + 4) * t^3)
+      (Set.Ioi (π^2 / axisEllCutoff)) ∧
+    IntegrableOn (fun t : ℝ => t^3*exp (-7*t)) (Set.Ioi 2) := by
+  obtain ⟨hI, hEnv, -⟩ := axisKernelTail_certificate
+  rw [axisKernelTail_cutoff.1] at hEnv
+  refine ⟨hI, ?_, axisTail_kernel_majorant_integral.1⟩
+  have hc : (16:ℝ)^7/(1225*32*π^4) ≠ 0 := by positivity
+  refine IntegrableOn.congr_fun (Integrable.const_mul hEnv ((16:ℝ)^7/(1225*32*π^4))⁻¹) ?_
+    measurableSet_Ioi
+  intro t _
+  dsimp only [axisKernelTailEnvelope]
+  rw [inv_mul_cancel_left₀ hc]
+
+open Chains.SineContinuum Filter in
+open scoped Topology in
+/-- Differentiability of the nome kernels `C`, `E`, `P` on `0 < q < 1`, with the termwise
+derivative of their `q`-series, so that `parameterEuler = q·deriv` in `display_6_11` and
+`section_B_5_majorant_to_kernel` is a genuine derivative. -/
+theorem genuine_nome_kernels_differentiable :
+    ∀ q ∈ Set.Ioo (0:ℝ) 1,
+      HasDerivAt nomeKernelC
+        (∑' n : ℕ, ((n:ℝ)+1) * PowerSeries.coeff (n+1) kernelCSeries * q^n) q ∧
+      HasDerivAt nomeKernelE
+        (∑' n : ℕ, ((n:ℝ)+1) * PowerSeries.coeff (n+1) kernelESeries * q^n) q ∧
+      HasDerivAt nomeKernelP
+        (∑' n : ℕ, ((n:ℝ)+1) * PowerSeries.coeff (n+1) kernelPSeries * q^n) q := by
+  have key : ∀ (f : PowerSeries ℝ) (g : ℝ → ℝ), PolynomialCoefficientBound f →
+      (∀ t ∈ Set.Ioo (0:ℝ) 1, nomeSeriesEval f t = g t) → ∀ q ∈ Set.Ioo (0:ℝ) 1,
+      HasDerivAt g (∑' n : ℕ, ((n:ℝ)+1) * PowerSeries.coeff (n+1) f * q^n) q := by
+    intro f g hf hfg q hq
+    obtain ⟨C, hC, d, h⟩ := hf
+    have hn : ‖q‖ < 1 := by rw [Real.norm_of_nonneg hq.1.le]; exact hq.2
+    have hD := scalarPowerSeries_hasDerivAt (fun n => PowerSeries.coeff n f) C d hC h hn
+    have he : g =ᶠ[𝓝 q] nomeSeriesEval f :=
+      (show ∀ᶠ t in 𝓝 q, t ∈ Set.Ioo (0:ℝ) 1 from Ioo_mem_nhds hq.1 hq.2).mono
+        fun t ht => (hfg t ht).symm
+    exact hD.congr_of_eventuallyEq he
+  intro q hq
+  exact ⟨key _ _ kernelCSeries_bound (fun _ ht => nomeKernelCSeries_eval ht) q hq,
+    key _ _ kernelESeries_bound (fun _ ht => nomeKernelESeries_eval ht) q hq,
+    key _ _ kernelPSeries_bound (fun _ ht => nomeKernelPSeries_eval ht) q hq⟩
+
+open Chains.SineContinuum in
+/-- Three-fold differentiability on `u > 0` of `R`, of every `W_n` and of `a_1`, `a_2`, whose
+derivatives up to the third are bounded or used in `section_6_1_third_order_endpoints` and
+`section_6_4_coefficient_decay`. -/
+theorem genuine_axis_derivatives :
+    (∀ u : ℝ, 0 < u → DifferentiableAt ℝ axisR u ∧ DifferentiableAt ℝ (deriv axisR) u ∧
+      DifferentiableAt ℝ (deriv (deriv axisR)) u) ∧
+    (∀ (n : ℕ) (u : ℝ), 0 < u → DifferentiableAt ℝ (axisLegendreW n) u ∧
+      DifferentiableAt ℝ (deriv (axisLegendreW n)) u ∧
+      DifferentiableAt ℝ (deriv (deriv (axisLegendreW n))) u) ∧
+    (∀ u : ℝ, 0 < u → DifferentiableAt ℝ axisAOne u ∧ DifferentiableAt ℝ (deriv axisAOne) u ∧
+      DifferentiableAt ℝ (deriv (deriv axisAOne)) u) ∧
+    (∀ u : ℝ, 0 < u → DifferentiableAt ℝ axisATwo u ∧ DifferentiableAt ℝ (deriv axisATwo) u ∧
+      DifferentiableAt ℝ (deriv (deriv axisATwo)) u) :=
+  ⟨fun u hu => axisR_differentiable₃ u hu, fun n u hu => axisLegendreW_differentiable₃ n u hu,
+    fun u hu => axisSquare_differentiable₃ axisPsiOne_secondOrder u hu,
+    fun u hu => axisSquare_differentiable₃ axisPsiTwo_secondOrder u hu⟩
+
+open Finite.CosineModel Chains.SineContinuum.LegendreForm Real Set in
+/-- The cell maxima defined by `sSup` and used in `display_A_7`, `display_A_8`,
+`section_A_3_edge_cell_sum_proof`, `section_A_3_diagonal_cell_sum_proof`,
+`section_A_3_network_form_lower` and `section_A_3_network_flow_edge` are maxima of nonempty sets
+bounded above, attained in the cell, at every index where they are used. -/
+theorem genuine_A_3_cell_maxima_bdd {β : ℝ} (hβ : -1 < β) :
+    (∀ (n : ℕ) (i m : Fin (n+1)), 0 < m.val → m.val < n →
+      let t := legendreNode β n i
+      let V := ((fun s => |iteratedDeriv 2 (fun x => sin x*leftKernelBranch t x) s|) ''
+          (legendreCell β n m ∩ Iic t)) ∪
+        ((fun s => |iteratedDeriv 2 (fun x => sin x*rightKernelBranch t x) s|) ''
+          (legendreCell β n m ∩ Ici t))
+      legendreCellSecondMax β n i m = sSup V ∧ V.Nonempty ∧ BddAbove V ∧
+        IsGreatest V (legendreCellSecondMax β n i m)) ∧
+    (∀ (n : ℕ) (i : Fin (n+1)) (m : Fin n),
+      let g := fun x => sin x*(iteratedDeriv 1 (legendreEdgeBranch β n i m) x)^2
+      let V := (fun s => |iteratedDeriv 2 g s|) '' legendreEdgeCell β n m
+      legendreEdgeWeightSecondMax β n i m = sSup V ∧ V.Nonempty ∧ BddAbove V ∧
+        IsGreatest V (legendreEdgeWeightSecondMax β n i m)) ∧
+    (∀ (n : ℕ) (i : Fin (n+1)) (m : Fin n) (j : ℕ), 1 ≤ j → j ≤ 3 →
+      let V := (fun s => |iteratedDeriv j (legendreEdgeBranch β n i m) s|) ''
+        legendreEdgeCell β n m
+      legendreEdgeMaximum β n i m j = sSup V ∧ V.Nonempty ∧ BddAbove V ∧
+        IsGreatest V (legendreEdgeMaximum β n i m j)) ∧
+    (∀ (n : ℕ) (i m : Fin (n+1)),
+      let V := (fun s => |kernel s (legendreNode β n i)|) '' legendreCell β n m
+      legendreCellAbsMax β n i m = sSup V ∧ V.Nonempty ∧ BddAbove V ∧
+        IsGreatest V (legendreCellAbsMax β n i m)) := by
+  have hImage {f : ℝ → ℝ} {A : Set ℝ} {M : ℝ} (hex : ∃ s ∈ A, M = f s)
+      (hub : ∀ s ∈ A, f s ≤ M) : IsGreatest (f '' A) M := by
+    obtain ⟨s, hs, he⟩ := hex
+    refine ⟨⟨s, hs, he.symm⟩, ?_⟩
+    rintro _ ⟨x, hx, rfl⟩
+    exact hub x hx
+  refine ⟨?_, ?_, ?_, ?_⟩
+  · intro n i m hm₀ hmₙ
+    obtain ⟨hmem, hub⟩ := legendreCellSecondMax_spec hβ i m hm₀ hmₙ
+    have hG : IsGreatest (legendreCellSecondValues β n i m) (legendreCellSecondMax β n i m) :=
+      ⟨hmem, fun w hw => hub w hw⟩
+    exact ⟨rfl, hG.nonempty, hG.bddAbove, hG⟩
+  · intro n i m
+    obtain ⟨hex, hub⟩ := legendreEdgeWeightSecondMax_spec hβ i m
+    have hG := hImage hex hub
+    exact ⟨rfl, hG.nonempty, hG.bddAbove, hG⟩
+  · intro n i m j hj hj'
+    obtain ⟨hex, hub⟩ := legendreEdgeMaximum_spec hβ i m hj hj'
+    have hG := hImage hex hub
+    exact ⟨rfl, hG.nonempty, hG.bddAbove, hG⟩
+  · intro n i m
+    obtain ⟨hex, hub⟩ := legendreCellAbsMax_spec hβ i m
+    have hG := hImage hex hub
+    exact ⟨rfl, hG.nonempty, hG.bddAbove, hG⟩
+
+open Chains.SineContinuum in
+/-- The set `range Z`, `Z = w·S_{dp}²`, whose supremum enters `spatialSpectralDefect` in
+`section_5_3_spectral_defect_data`, `theorem_5_4` and `section_5_3_stability_spatial_constants`,
+is nonempty and bounded above, and its supremum is nonnegative.
+Used by `theorem_1_3_defect` among others. -/
+theorem genuine_spatial_Z_bdd :
+    (Set.range spatialZ).Nonempty ∧ BddAbove (Set.range spatialZ) ∧
+    0 ≤ sSup (Set.range spatialZ) := by
+  obtain ⟨C, hC⟩ := spatialZ_bound
+  have hb : BddAbove (Set.range spatialZ) := by
+    refine ⟨C, ?_⟩
+    rintro _ ⟨p, rfl⟩
+    exact (le_abs_self _).trans (by simpa only [Real.norm_eq_abs] using hC p)
+  let p : Chains.StringMeasure.UnitPoint := ⟨1/2, by constructor <;> norm_num⟩
+  have hp : 0 ≤ spatialZ p := mul_nonneg (Chains.StringMeasure.bridgeWeight_pos p.property).le
+    (sq_nonneg _)
+  exact ⟨⟨spatialZ p, Set.mem_range_self p⟩, hb, hp.trans (le_csSup hb (Set.mem_range_self p))⟩
 
 end
 
